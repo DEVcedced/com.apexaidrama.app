@@ -1,55 +1,61 @@
-# APEX AI DRAMA
+# APEX AI DRAMA — production hardening bundle
 
-Android app source migration for package `com.apexaidrama.app`.
+This package uses the uploaded APEX AI DRAMA HTML/Capacitor project as its UI baseline and connects it to the existing Supabase project `Apex Studio Project` (`akdeiicqriohuvpithbl`). The original uploaded files are preserved in `source-originals/` for traceability. The active app lives in `www/`.
 
-## Repository status
+## Implemented
 
-This repository is still incomplete. The main UI and backend client files (`www/index.html` and `www/apex-supabase.js`) are in the supplied source archive but have not been committed. Do not build a release APK from this repository yet.
+- Supabase Auth email/password sign-up and sign-in; no local password hashes or locally stored account database.
+- Catalog, watchlist, wallet, daily check-in, episode unlocks, and watch progress wired to Supabase.
+- Removed the legacy local-only demo password store, mock balances, fake bonus coin display, and client-side episode unlock path from the active app.
+- Rewards UI shows the exact coin economy; rewarded coin claims remain pending until the server-side balance update is observed.
+- Server-authoritative coin balance. Client-side balance changes are display-only.
+- Daily check-in RPC with a 7-day reward schedule and one claim per UTC day.
+- AdMob SSV callback verification using Google's rotating public keys, unique transaction IDs, a 10-coin reward allowlist, and a five-per-UTC-day limit.
+- Cloudflare Stream playback endpoint that checks the signed-in user, episode publication, free-episode or account-unlock entitlement, and media readiness before issuing a one-hour playback token.
+- Native video playback via HTML video and HLS.js.
+- Capacitor Android configuration and a corrected AdMob manifest setup script.
+- Basic output escaping for catalog/profile values and safer profile data restoration.
 
-## Coin economy
+## Coin-only monetization (live configuration)
 
-- First 3 episodes per drama are free.
-- Later episodes cost 40 coins.
-- Google-verified rewarded ad grants 10 coins.
-- Maximum 5 rewarded ads per UTC day, shared by coin rewards and ad-based episode unlocks.
-- Paid episodes may be unlocked with a rewarded ad without spending coins.
-- No VIP or subscription system.
+- No subscriptions, VIP membership, VIP entitlements, or subscription billing are part of the active app.
+- First three episodes in each drama are free; every later episode costs 40 coins.
+- A verified rewarded ad grants 10 coins, limited to five rewarded ads per UTC day.
+- Users can also unlock one paid episode by watching a rewarded ad, without spending coins. These unlock ads count toward the same five-ad daily limit.
+- All rewarded ad actions are credited only after Google's signed SSV callback. A client-side ad completion callback never mutates the wallet or unlock table.
+- Daily check-in continues to use the existing seven-day reward schedule; it is separate from the rewarded-ad limit.
 
-The live AdMob SSV function is version 6. It verifies Google's ECDSA P-256 signature and checks the configured rewarded unit, reward item/amount, callback timestamp, user ID, transaction ID, and placement metadata before calling the service-role-only reward RPC. The test callback was acknowledged with HTTP 200 by version 5; version 6 has not yet received a logged callback in the available log window. The browser callback never credits coins directly.
+## Live Supabase changes already applied
 
-## Supabase migration state
+Project: `https://akdeiicqriohuvpithbl.supabase.co`
 
-The production database migration history includes the core schema, reward economy, cross-season free episode fix, reward idempotency hardening, and the following audit changes:
+- Applied the additive `secure_rewards_and_daily_checkin` database change. The SQL source is `database-secure-rewards.sql`.
+- Deployed Edge Function `admob-ssv` with JWT verification disabled because Google calls it server-to-server; the function verifies Google's ECDSA signature itself.
+- Deployed Edge Function `stream-playback` with JWT verification enabled and no VIP entitlement path.
+- Applied `coin_only_economy_and_ad_episode_unlocks`: 40-coin paid episodes, first three free per drama, a five-rewarded-ad daily cap shared by coin and episode-unlock ad placements, and service-role-only SSV episode unlocks.
+- Removed the empty `vip_subscriptions` table after confirming it contained zero rows.
+- Re-ran Supabase project checks after the database change. Security, performance, and health checks returned no findings.
 
-- `20261207050738_add_watchlist_and_progress_unique_keys`
-- `20261207050824_remove_duplicate_watch_library_indexes`
-- `20261207050912_enforce_watch_progress_drama_episode_pair`
+The browser app contains only the Supabase URL and publishable key. No service-role key is included in this package. Edge Function source is included under `supabase/functions/` for reproducible deployments. The files `supabase-admob-legacy-review.sql` and `source-originals/supabase-admob*.sql` are archival copies of the original reward implementation; do not execute them. They predate the SSV-only reward path. The active secure reward baseline is `database-secure-rewards.sql`; the coin-only economy extension is `database-coin-only-economy.sql`. Both changes are applied to the linked project.
 
-The first audit migration briefly added duplicate indexes because equivalent unique indexes already existed. The next migration removed only the redundant indexes; original unique indexes remain. The final migration adds a composite foreign key so a watch-progress row cannot pair a drama ID with an episode belonging to a different drama. Preflight found zero mismatched rows.
+## Required production configuration
 
-The database linter currently reports no warning-level issues. Informational findings include private tables intentionally protected by RLS with no client policies, and several indexes not yet used because the user-library tables currently have no rows.
+The supplied AdMob IDs are Google's test IDs. Do not publish with them. Before production:
 
-Reward RPC privileges were checked: anonymous execution is denied, authenticated users can call only their own user-facing unlock/check-in paths, and reward-credit RPCs are service-role-only. RLS policies restrict user library rows to their owner and admin content mutations to members of `admin_users`.
+1. Create the APEX app and banner, interstitial, and rewarded ad units in AdMob. Configure the rewarded unit's reward item as `coins` with amount `10` (the server validates this callback for both coin grants and episode-unlock ads), and configure the Google UMP privacy messages for the regions where they are required.
+2. Update `www/admob-config.json` with your real IDs and set `testing` to `false`.
+3. Set the Supabase Edge Function secret `ADMOB_REWARDED_AD_UNIT_ID` to the exact rewarded ad-unit ID. Use Supabase Dashboard → Edge Functions → Secrets, or the Supabase CLI from a trusted workstation. Do not put this value in `apex-config.js`.
+4. In the AdMob rewarded ad unit's Server-side verification settings, set the callback URL to:
+   `https://akdeiicqriohuvpithbl.supabase.co/functions/v1/admob-ssv`
+5. Keep the SDK SSV `userId` and `customData` settings enabled. The client only displays a pending state; the server credits coins after a valid Google callback. Test ads do not send production SSV callbacks, so they do not credit coins.
+6. Set the Cloudflare Stream secrets `CF_STREAM_ACCOUNT_ID` and `CF_STREAM_API_TOKEN` in Supabase Edge Function secrets. The token needs permission to create Stream playback tokens (Stream edit access). If deploying a web version, also set `APEX_WEB_ORIGIN` to its exact HTTPS origin.
+7. Upload actual episode videos to Cloudflare Stream and create matching `episode_media` rows with `status = 'ready'`. The existing database currently has 116 published episodes but zero `episode_media` records, so playback correctly reports that videos are not published until assets are attached.
 
-SQL files under `supabase/archive/` are reference snapshots, not runnable migrations. Do not replay them.
+Never expose a Supabase service-role/secret key, Cloudflare API token, or signing secret in `www/`, Android resources, or a public repository.
 
-## Playback dependency
+## Android build
 
-There are 8 published dramas and 116 published episodes. There are currently zero `episode_media` records, so no episode can play yet. Playback is intentionally denied until licensed video assets are uploaded to Cloudflare Stream, marked ready, and associated with the correct episode. The live `stream-playback` function verifies the user's Supabase session, published episode and drama, and free/unlocked entitlement before minting a one-hour Cloudflare Stream token.
-
-## AdMob configuration
-
-- App ID: `ca-app-pub-3937670183169515~4645141688`
-- Banner: `ca-app-pub-3937670183169515/3928449672`
-- Interstitial: `ca-app-pub-3937670183169515/1302286334`
-- Rewarded: `ca-app-pub-3937670183169515/9090498209`
-- SSV endpoint: `https://akdeiicqriohuvpithbl.supabase.co/functions/v1/admob-ssv`
-
-Supabase Edge Function secret `ADMOB_REWARDED_AD_UNIT_ID` must equal the rewarded unit ID. Never expose the Supabase service-role key or Cloudflare Stream API token in client code.
-
-## Build requirements and validation
-
-Requires Node.js 24+, JDK 21, Android SDK/API 36, and Android Studio. After the missing frontend files are committed:
+Requirements: Node.js 24+, JDK 21, Android Studio, Android SDK/platform tools (Android API 36), and a configured `ANDROID_HOME`.
 
 ```bash
 npm install
@@ -57,7 +63,32 @@ npm run build
 npx cap add android
 npm run admob
 npx cap sync android
-cd android && ./gradlew assembleDebug
+npx cap open android
 ```
 
-The supplied archive's JS syntax checks and isolated AdMob manifest injection fixture pass. The prior dependency install timed out; the available environment has Node.js 22.16.0 and no Android SDK, so no Gradle build, APK build, or physical-device test has been performed. Replace sample Unsplash posters with licensed production artwork before commercial release.
+Build a debug APK from Android Studio, or run:
+
+```bash
+npm run android:debug
+```
+
+The project is pinned to Capacitor 9 and AdMob plugin 9.0.0. Supabase JS, HLS.js, and the AdMob plugin are bundled into `www/app-vendors.js` from `src/app-entry.js`; the app does not depend on remote script CDNs or the deprecated global plugin registry. The Android project itself is generated by Capacitor and is not committed in this source bundle. The current execution environment did not have an Android SDK installed, and the package registry did not complete the dependency-lock operation, so an APK and `package-lock.json` have not been generated here. Run `npm install` in the Android build environment to create the lockfile, then commit it.
+
+## App behavior and known content dependencies
+
+- The eight published drama records and 116 published episodes are loaded from the connected Supabase catalog; the old static drama names are not the production catalog.
+- Poster images use the catalog's HTTPS Unsplash URLs. Replace them with licensed artwork you control before commercial release.
+- The supplied database has no ready media records. Real playback becomes available per episode only after its Cloudflare Stream asset is uploaded and linked.
+- Subscription and VIP features have been removed from the active database schema, playback entitlement checks, and visible account UI. Monetization is coins plus rewarded ads only.
+- Child/profile switching is device-local; the main account, wallet, watchlist, unlocks, and progress are server-backed.
+- Email confirmation and password policies should be configured in Supabase Auth before public launch. Use a verified sending domain and production SMTP provider.
+
+## Validation performed
+
+- JavaScript syntax checks passed for the inline HTML script, `src/app-entry.js`, `apex-supabase.js`, `admob.js`, and the Android AdMob setup script.
+- TypeScript checks passed for both Supabase Edge Function sources using Deno/Supabase type stubs; both functions were also deployed and their active versions verified.
+- Supabase grant checks confirmed `anon` cannot claim check-ins, `authenticated` can claim check-ins, `authenticated` cannot call the AdMob credit function, and `service_role` can.
+- Supabase security/performance/health checks returned no findings after the coin-only migration.
+- Verified 8 published dramas: 24 free episodes (3 per drama), 92 paid episodes at 40 coins each, and no incorrectly priced published episodes.
+- Verified the VIP table is absent; the ad-unlock RPC is executable only by `service_role`, while normal coin unlock is executable by authenticated users.
+- APK compilation and end-to-end device testing remain pending because Android SDK/device tooling is not present in this environment.
