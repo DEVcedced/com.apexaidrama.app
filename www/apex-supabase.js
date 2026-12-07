@@ -398,16 +398,28 @@
   let pendingConfirmationEmail = "";
 
   const NATIVE_AUTH_REDIRECT = "com.apexaidrama.app://auth/callback";
+  function isNativeRuntime() {
+    const capacitor = window.Capacitor;
+    if (!capacitor) return Boolean(window.apexNativeApp);
+    if (capacitor.isNativePlatform?.()) return true;
+    if (typeof capacitor.getPlatform === "function" && capacitor.getPlatform() !== "web") return true;
+    // Capacitor's Android WebView uses https://localhost. Never send that origin in an email.
+    return Boolean(window.apexNativeApp || window.location.hostname === "localhost");
+  }
   function getEmailRedirectUrl() {
-    if (window.Capacitor?.isNativePlatform?.()) return NATIVE_AUTH_REDIRECT;
+    if (isNativeRuntime()) return NATIVE_AUTH_REDIRECT;
     const configured = typeof config.authRedirectUrl === "string" ? config.authRedirectUrl.trim() : "";
     if (configured) {
       try {
         const url = new URL(configured);
-        return url.protocol === "https:" ? url.href : null;
+        return url.protocol === "https:" && url.hostname !== "localhost" ? url.href : null;
       } catch { return null; }
     }
-    return window.location.origin;
+    const origin = window.location.origin;
+    try {
+      const url = new URL(origin);
+      return url.protocol === "https:" && url.hostname !== "localhost" ? url.origin : null;
+    } catch { return null; }
   }
 
   let authCallbackInFlight = false;
