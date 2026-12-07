@@ -26,6 +26,7 @@ The production database migration history includes the core schema, reward econo
 - `20261207050912_enforce_watch_progress_drama_episode_pair`
 - `20261207062921_create_source_linked_short_clips`
 - `20261207063013_consolidate_short_clip_read_policy_and_duration_guard`
+- `20261207064300_publish_ready_full_video_feed_rpc`
 
 The first watch-library audit migration briefly added duplicate indexes because equivalent unique indexes already existed. The next migration removed only the redundant indexes; original unique indexes remain. The watch-progress migration adds a composite foreign key so a watch-progress row cannot pair a drama ID with an episode belonging to a different drama. Preflight found zero mismatched rows. The Shorts migrations add source-episode-linked clip metadata, timestamp-range validation, admin-only content mutations, and a consolidated public/authenticated read policy. A follow-up trigger prevents an episode duration edit from invalidating existing clip ranges.
 
@@ -45,7 +46,7 @@ The production database now has a `public.short_clips` metadata table. Each shor
 
 Short clips are metadata-only records. There is no clip upload field or upload workflow. A clip cannot be published until its source episode has a ready Cloudflare Stream media record, and its end timestamp cannot exceed the known episode duration. Public feed reads require the clip, source episode, and parent drama to be published. Only admin users can create, edit, or delete clip metadata.
 
-The full-video catalog remains the existing `dramas` and `episodes` tables. The Shorts feed queries `short_clips`, then resolves each clip through its canonical `episode_id` and parent drama. The Full Videos feed queries the canonical `episodes` catalog. “Watch Full Episode” navigates using the clip's `episode_id` and seeks to `start_seconds`. Do not create a second drama or episode catalog. The UI implementation remains pending restoration of the archived frontend files into `www/` and must be validated before release.
+The full-video catalog remains the existing `dramas` and `episodes` tables. The Shorts feed queries `short_clips`, then resolves each clip through its canonical `episode_id` and parent drama. The Full Videos feed queries the canonical `episodes` catalog. “Watch Full Episode” navigates using the clip's `episode_id` and seeks to `start_seconds`. Do not create a second drama or episode catalog. The restored frontend has separate Shorts and Full Videos feeds. Shorts resolve through `short_clips` to their source episode, enforce the clip's start/end range in the player, and open the original episode at the source timestamp. The Full Videos feed uses `get_full_video_feed`, which returns only published episodes with ready media and never exposes Cloudflare media identifiers. No upload flow or sample video is included.
 
 Important playback security constraint: a Cloudflare Stream token for the original episode authorizes the entire source asset, not just a timestamp range. Do not expose a full-episode token to a user who is only entitled to a short preview of a locked episode. Before enabling Shorts playback for locked episodes, implement a separately restricted clip asset/token path or explicitly limit previews to episodes the viewer is entitled to watch. Timestamp seeking is navigation, not an access-control boundary.
 
