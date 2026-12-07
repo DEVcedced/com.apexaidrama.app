@@ -142,7 +142,7 @@ nav .mid.on{color:#1a1405}
 .full-info small{display:block;color:var(--mu);font-size:11px;margin-top:5px}
 .full-watch{border:1px solid var(--g);background:rgba(212,175,55,.12);color:var(--g2);border-radius:18px;padding:7px 10px;font-size:11px;white-space:nowrap}
 .feed-empty{position:absolute;z-index:7;left:22px;right:22px;top:48%;transform:translateY(-50%);text-align:center;color:#fff;background:rgba(10,10,14,.76);border:1px solid var(--bd);border-radius:16px;padding:20px;line-height:1.5}
- .apex-watermark{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));right:14px;z-index:8;display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid rgba(212,175,55,.48);border-radius:8px;background:rgba(0,0,0,.38);color:rgba(255,255,255,.82);font:700 9px/1 Inter,system-ui,sans-serif;letter-spacing:1.2px;text-shadow:0 1px 5px #000;pointer-events:none;user-select:none}.apex-watermark .mark{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--g2),var(--g));color:#1a1405;font:900 11px Cinzel,serif;text-shadow:none}
+ .short-exit{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:9}.apex-watermark{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));right:14px;z-index:8;display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid rgba(212,175,55,.48);border-radius:8px;background:rgba(0,0,0,.38);color:rgba(255,255,255,.82);font:700 9px/1 Inter,system-ui,sans-serif;letter-spacing:1.2px;text-shadow:0 1px 5px #000;pointer-events:none;user-select:none}.apex-watermark .mark{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--g2),var(--g));color:#1a1405;font:900 11px Cinzel,serif;text-shadow:none}
 </style>
 </head>
 <body>
@@ -180,6 +180,7 @@ nav .mid.on{color:#1a1405}
 <section class="scr" id="shorts" style="inset:0;overflow:hidden;padding:0">
  <div class="feed" id="feed">
   <div class="stage"><div class="bgimg" id="sbg"></div><video id="short-video" playsinline webkit-playsinline preload="metadata" hidden></video><div class="apex-watermark" aria-label="APEX AI DRAMA"><span class="mark">A</span> APEX AI DRAMA</div></div><div id="short-message" class="feed-empty">Loading published short clips…</div>
+  <button class="cb short-exit" type="button" onclick="go('home')" aria-label="Back to Home">‹</button>
   <div class="ftabs"><span class="on" id="tfy">For You</span></div>
   <div class="cap" id="cap"></div>
   <div class="schip" id="sch"></div>
