@@ -66,11 +66,13 @@
   }
 
   async function refreshWallet() {
-    if (!currentUser) return 0;
-    const { data, error } = await sb.from("coin_wallets").select("balance").eq("user_id", currentUser.id).maybeSingle();
+    const userId = currentUser?.id;
+    if (!userId) return 0;
+    const { data, error } = await sb.from("coin_wallets").select("balance").eq("user_id", userId).maybeSingle();
     if (error) throw error;
-    setWallet(data?.balance ?? 0);
-    return data?.balance ?? 0;
+    const balance = data?.balance ?? 0;
+    if (currentUser?.id === userId) setWallet(balance);
+    return balance;
   }
 
   function restoreProfiles(user) {
