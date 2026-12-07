@@ -364,6 +364,10 @@
         await activateUser(data.user);
       }
     } catch (error) {
+      if (/email not confirmed|email_not_confirmed/i.test(String(error?.message || ""))) {
+        pendingConfirmationEmail = email;
+        document.getElementById("aresend").hidden = false;
+      }
       errorNode.textContent = friendlyAuthError(error);
     } finally {
       button.disabled = false;
