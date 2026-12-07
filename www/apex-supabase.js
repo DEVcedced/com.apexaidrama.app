@@ -453,7 +453,7 @@
     const email = pendingConfirmationEmail || document.getElementById("ae").value.trim().toLowerCase();
     const errorNode = document.getElementById("aerr");
     const button = document.getElementById("aresend");
-    if (!/^\\S+@\\S+\\.\\S+$/.test(email)) {
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
       errorNode.textContent = "Enter the email address used to create your account.";
       return;
     }
