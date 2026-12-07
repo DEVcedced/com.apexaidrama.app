@@ -45,7 +45,6 @@
   let authActivationId = 0;
   let unlockedEpisodeIds = new Set();
   let watchHistory = [];
-  let pendingRewardRefresh = false;
 
   function safePoster(value) {
     if (typeof value !== "string") return null;
@@ -53,6 +52,10 @@
       const url = new URL(value);
       return url.protocol === "https:" && url.hostname === "images.unsplash.com" ? url.href : null;
     } catch { return null; }
+  }
+
+  function sessionIsCurrent(userId, activationId) {
+    return Boolean(userId && currentUser?.id === userId && authActivationId === activationId);
   }
 
   function setWallet(balance) {
@@ -284,24 +287,31 @@
   }
 
   async function syncWatchlist() {
-    if (!currentUser) return;
-    const { data, error } = await sb.from("watchlist").select("drama_id").eq("user_id", currentUser.id);
+    const userId = currentUser?.id;
+    const activationId = authActivationId;
+    if (!userId) return;
+    const { data, error } = await sb.from("watchlist").select("drama_id").eq("user_id", userId);
     if (error) throw error;
+    if (!sessionIsCurrent(userId, activationId)) return;
     const ids = new Set((data || []).map((row) => row.drama_id));
     mylist.clear();
     catalog.forEach((drama, index) => { if (ids.has(drama.id)) mylist.add(index); });
+    if (!sessionIsCurrent(userId, activationId)) return;
     if (typeof window.renderHome === "function") window.renderHome();
     if (typeof window.renderProfile === "function") window.renderProfile();
   }
 
   async function loadWatchHistory() {
-    if (!currentUser) return;
+    const userId = currentUser?.id;
+    const activationId = authActivationId;
+    if (!userId) return;
     const { data, error } = await sb.from("watch_progress")
       .select("drama_id,episode_id,position_seconds,duration_seconds,updated_at")
-      .eq("user_id", currentUser.id)
+      .eq("user_id", userId)
       .order("updated_at", { ascending: false })
       .limit(12);
     if (error) throw error;
+    if (!sessionIsCurrent(userId, activationId)) return;
     const items = (data || []).map((row) => ({ row, index: D.findIndex((drama) => drama.id === row.drama_id) }))
       .filter((item) => item.index >= 0);
     watchHistory = items;
@@ -325,6 +335,7 @@
     currentEpisodes = [];
     unlockedEpisodeIds = new Set();
     watchHistory = [];
+    mylist.clear();
     window.stop();
     setWallet(0);
     restoreProfiles(user);
@@ -510,6 +521,9 @@
     watchHistory = [];
     currentUser = null;
     me = null;
+    mylist.clear();
+    streak = 0;
+    claimed = false;
     P.splice(0, P.length, ["Guest", "👤", "#1a1a22"]);
     pr = 0;
     document.getElementById("who").textContent = "Guest";
@@ -531,6 +545,9 @@
     const signOutRequest = sb.auth.signOut();
     currentUser = null;
     me = null;
+    mylist.clear();
+    streak = 0;
+    claimed = false;
     setWallet(0);
     window.stop();
     if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
@@ -662,33 +679,44 @@
   };
 
   window.toggleList = async function toggleList() {
-    if (!currentUser) { toastSafe("Sign in to sync your list."); return; }
-    const drama = D[cur === undefined ? 0 : cur];
+    const userId = currentUser?.id;
+    const activationId = authActivationId;
+    if (!userId) { toastSafe("Sign in to sync your list."); return; }
+    const dramaIndex = cur === undefined ? 0 : cur;
+    const drama = D[dramaIndex];
     if (!drama) return;
-    const exists = mylist.has(cur);
+    const exists = mylist.has(dramaIndex);
     try {
       if (exists) {
-        const { error } = await sb.from("watchlist").delete().eq("user_id", currentUser.id).eq("drama_id", drama.id);
+        const { error } = await sb.from("watchlist").delete().eq("user_id", userId).eq("drama_id", drama.id);
         if (error) throw error;
-        mylist.delete(cur);
       } else {
-        const { error } = await sb.from("watchlist").insert({ user_id: currentUser.id, drama_id: drama.id });
+        const { error } = await sb.from("watchlist").insert({ user_id: userId, drama_id: drama.id });
         if (error) throw error;
-        mylist.add(cur);
       }
+      if (!sessionIsCurrent(userId, activationId)) return;
+      if (exists) mylist.delete(dramaIndex);
+      else mylist.add(dramaIndex);
       window.renderHome();
       window.renderProfile();
-    } catch (error) { toastSafe("Could not update My List."); console.error(error); }
+    } catch (error) {
+      if (sessionIsCurrent(userId, activationId)) toastSafe("Could not update My List.");
+      console.error(error);
+    }
   };
 
   window.checkin = async function checkin() {
-    if (!currentUser) { toastSafe("Sign in to claim daily rewards."); return; }
+    const userId = currentUser?.id;
+    const activationId = authActivationId;
+    if (!userId) { toastSafe("Sign in to claim daily rewards."); return; }
     const button = document.getElementById("cin");
     button.disabled = true;
     try {
       const { data, error } = await sb.rpc("claim_daily_checkin");
+      if (!sessionIsCurrent(userId, activationId)) return;
       if (error) throw error;
       const result = Array.isArray(data) ? data[0] : data;
+      if (!result || !Number.isSafeInteger(Number(result.wallet_balance))) throw new Error("Invalid check-in response.");
       setWallet(result.wallet_balance);
       streak = Number(result.streak_day) || 1;
       claimed = true;
@@ -697,6 +725,7 @@
       button.disabled = true;
       toastSafe(`Daily check-in: +${result.reward_amount} coins · Day ${result.streak_day}`);
     } catch (error) {
+      if (!sessionIsCurrent(userId, activationId)) return;
       if (String(error?.message || "").includes("CHECKIN_ALREADY_CLAIMED")) {
         claimed = true;
         renderDays();
@@ -705,12 +734,14 @@
         toastSafe("Today's reward has already been claimed.");
       } else toastSafe("Unable to claim check-in. Try again.");
     } finally {
-      if (button.textContent !== "Claimed today ✓" && button.textContent !== "Come back tomorrow ✓") button.disabled = false;
+      if (sessionIsCurrent(userId, activationId) && button.textContent !== "Claimed today ✓" && button.textContent !== "Come back tomorrow ✓") button.disabled = false;
     }
   };
 
   window.claimM = async function claimM(index) {
-    if (!currentUser) { toastSafe("Sign in to earn coins."); return; }
+    const userId = currentUser?.id;
+    const activationId = authActivationId;
+    if (!userId) { toastSafe("Sign in to earn coins."); return; }
     const mission = M[index];
     if (!mission || mission.d || mission.pending) return;
     if (mission.n !== "Watch a rewarded ad") {
@@ -719,31 +750,37 @@
     }
     if (!window.apexAds?.showRewarded) { toastSafe("Rewarded ads are unavailable on this device."); return; }
     const startingBalance = await refreshWallet().catch(() => Number(coins || 0));
+    if (!sessionIsCurrent(userId, activationId)) return;
     mission.pending = true;
     window.renderMis();
+    let keepChecking = true;
     try {
-      await window.apexAds.showRewarded(currentUser.id);
-      pendingRewardRefresh = true;
+      await window.apexAds.showRewarded(userId);
+      if (!sessionIsCurrent(userId, activationId)) return;
       toastSafe("Ad completed. Waiting for Google's signed reward confirmation.");
       let attempts = 0;
       let credited = false;
-      while (attempts < 15 && pendingRewardRefresh) {
+      while (attempts < 15 && keepChecking && sessionIsCurrent(userId, activationId)) {
         await new Promise((resolve) => setTimeout(resolve, 4000));
+        if (!sessionIsCurrent(userId, activationId)) return;
         attempts += 1;
         try {
           const balance = await refreshWallet();
+          if (!sessionIsCurrent(userId, activationId)) return;
           if (balance >= startingBalance + 10) { credited = true; break; }
         } catch { /* Retry until the verification window expires. */ }
       }
-      pendingRewardRefresh = false;
+      if (!sessionIsCurrent(userId, activationId)) return;
       if (credited) toastSafe("Verified reward received: +10 coins.");
       else toastSafe("Reward verification is still pending or today's 5-ad limit was reached.");
     } catch (error) {
-      pendingRewardRefresh = false;
-      toastSafe(error?.message || "Ad was cancelled or unavailable.");
+      if (sessionIsCurrent(userId, activationId)) toastSafe(error?.message || "Ad was cancelled or unavailable.");
     } finally {
-      mission.pending = false;
-      window.renderMis();
+      keepChecking = false;
+      if (sessionIsCurrent(userId, activationId)) {
+        mission.pending = false;
+        window.renderMis();
+      }
     }
   };
 
@@ -871,6 +908,9 @@
       watchHistory = [];
       currentUser = null;
       me = null;
+      mylist.clear();
+      streak = 0;
+      claimed = false;
       setWallet(0);
       window.stop();
       if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
