@@ -247,16 +247,7 @@ nav .mid.on{color:#1a1405}
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[c]));
-const D=[
- {t:"The CEO's Secret Heir",c:"CEO Romance",v:"12.4M",e:60,g:["#5a1a2e","#1a0a14"],cap:"“You signed the contract, Ms. Lane. <em>Now you belong to me.</em>”"},
- {t:"Revenge in Gold",c:"Revenge",v:"9.8M",e:48,g:["#6b4e0a","#140f03"],cap:"“Five years ago you destroyed me. <em>Tonight, I return.</em>”"},
- {t:"Moon of the Alpha",c:"Werewolf",v:"8.1M",e:55,g:["#0f2a4a","#05080f"],cap:"“Mate.” His eyes <em>glowed amber</em> in the dark."},
- {t:"Back to 1999",c:"Time Travel",v:"7.3M",e:40,g:["#2b3a1c","#0a0f06"],cap:"The watch spun backward. <em>She had one chance.</em>"},
- {t:"Billionaire's Last Bet",c:"Billionaire",v:"6.9M",e:52,g:["#3a1a5a","#0b0614"],cap:"“Name your price.” <em>“Your empire.”</em>"},
- {t:"Midnight Contract",c:"CEO Romance",v:"5.2M",e:36,g:["#4a1010","#0e0404"],cap:"“Marry me for 90 days.” <em>She said yes.</em>"},
- {t:"The Crown Returns",c:"Revenge",v:"4.7M",e:44,g:["#4a3a0a","#0d0a02"],cap:"The heiress they erased <em>walks back in.</em>"},
- {t:"Silver Fang Bride",c:"Werewolf",v:"4.1M",e:32,g:["#1a3a3a","#050d0d"],cap:"“The pack will bow.” <em>She did not.</em>"}
-];
+const D=[];
 const bg=d=>d.poster?`linear-gradient(160deg,rgba(0,0,0,.12),rgba(0,0,0,.65)),url(\"${d.poster}\") center/cover`:`linear-gradient(160deg,${d.g[0]},${d.g[1]})`;
 let coins=0,cat="All",mylist=new Set(),cur=0,epn=1,likes={},saved={},play=false,ratio=0,spi=0,prog=0,tmr;
 const speeds=["1.0x","1.25x","1.5x","2.0x"];
@@ -264,6 +255,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setT
 function coin(n){toast("Coin changes are processed by the secure account service.")}
 const card=(i,rank,sub)=>{const d=D[i];return `<div class="card" onclick="watch(${i})"><div class="poster" style="background:${bg(d)}">${rank?`<div class="rank">#${rank}</div>`:""}<span>${esc(d.t)}</span></div><div class="meta">${esc(sub||"▶ "+d.v)}</div></div>`};
 function renderHome(){
+ if(!D.length){ $("#rank").innerHTML=""; $("#hero").style.background="linear-gradient(160deg,#151515,#050505)"; $("#ht").textContent="APEX catalog unavailable"; $("#hm").textContent="Connect to APEX services to load published dramas."; $("#cats").innerHTML=""; $("#trend").innerHTML='<div class="meta" style="padding:0 14px">Loading the published drama catalog…</div>'; $("#orig").innerHTML=""; return; }
  $("#rank").innerHTML=[0,1,2,3,4].map(i=>card(i,i+1)).join("");
  const h=D[0];$("#hero").style.background=bg(h)+",#000";$("#ht").textContent=h.t;$("#hm").textContent=`${h.c} · ${h.e} Eps · ▶ ${h.v}`;
  $("#cats").innerHTML=["All","CEO Romance","Revenge","Werewolf","Time Travel","Billionaire"].map(c=>`<div class="cat ${c==cat?"on":""}" onclick="cat='${c}';renderHome()">${c}</div>`).join("");
@@ -279,17 +271,17 @@ function go(t){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
 function watch(i){cur=i;epn=1;renderWatch();go("watch")}
 // SHORTS
-function renderShorts(){const d=D[cur];$("#sbg").style.background=bg(d);$("#cap").textContent=d.cap;$("#sep").textContent=`EP. ${epn} / ${d.e}  •  ${d.t}`;}
+function renderShorts(){if(!D.length){ $("#cap").textContent="No published short clips yet."; $("#sep").textContent=""; $("#sbg").style.background="linear-gradient(160deg,#151515,#050505)"; return; } const d=D[cur];$("#sbg").style.background=bg(d);$("#cap").textContent=d.cap;$("#sep").textContent=`EP. ${epn} / ${d.e}  •  ${d.t}`;}
 let ty;$("#feed").addEventListener("touchstart",e=>ty=e.touches[0].clientY);
 $("#feed").addEventListener("touchend",e=>{const dy=e.changedTouches[0].clientY-ty;if(Math.abs(dy)>60)nextShort(dy<0?1:-1)});
 $("#feed").addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>30)nextShort(e.deltaY>0?1:-1)},{passive:true});
-let lock=0;function nextShort(n){if(lock)return;lock=1;setTimeout(()=>lock=0,500);cur=(cur+n+D.length)%D.length;epn=1;renderShorts()}
-function sheet(on){const d=D[cur];$("#sht").textContent=d.t+" · Episodes";if(on){buildGrid("#sg")}$("#sh").classList.toggle("on",!!on)}
-function buildGrid(sel){const d=D[cur];let h="";for(let n=1;n<=Math.min(d.e,30);n++){h+=`<div class="ep ${n==epn?"cur":""} ${n>10&&!unl[cur+"-"+n]?"lock":""}" onclick="pick(${n})">${n}</div>`}$(sel).innerHTML=h}
+let lock=0;function nextShort(n){if(!D.length||lock)return;lock=1;setTimeout(()=>lock=0,500);cur=(cur+n+D.length)%D.length;epn=1;renderShorts()}
+function sheet(on){const d=D[cur];$("#sht").textContent=(d?.t||"Drama")+" · Episodes";if(on){buildGrid("#sg")}$("#sh").classList.toggle("on",!!on)}
+function buildGrid(sel){const d=D[cur];if(!d){$(sel).innerHTML='<div class="meta">No published episodes yet.</div>';return;}let h="";for(let n=1;n<=Math.min(d.e,30);n++){h+=`<div class="ep ${n==epn?"cur":""} ${n>10&&!unl[cur+"-"+n]?"lock":""}" onclick="pick(${n})">${n}</div>`}$(sel).innerHTML=h}
 const unl={};
 function pick(n){epn=n;prog=0;renderShorts();renderWatch();sheet(0)}
 // WATCH
-function renderWatch(){const d=D[cur];$("#wt").textContent=d.t;$("#pbg").style.background=bg(d);$("#wep").textContent=`EP ${epn}/${d.e}`;buildGrid("#eg");
+function renderWatch(){const d=D[cur];if(!d){ $("#wt").textContent="Video unavailable"; $("#wep").textContent=""; $("#lib").innerHTML=""; $("#eg").innerHTML=""; return; }$("#wt").textContent=d.t;$("#pbg").style.background=bg(d);$("#wep").textContent=`EP ${epn}/${d.e}`;buildGrid("#eg");
  $("#lib").innerHTML=D.map((x,i)=>`<div class="card" onclick="watch(${i})"><div class="poster" style="background:${bg(x)};${i==cur?"border-color:var(--g2);box-shadow:0 0 14px rgba(212,175,55,.5)":""}"><span>${esc(x.t)}</span></div></div>`).join("");renderShorts()}
 function playp(){play?stop():start()}
 function start(){play=true;$("#pp").textContent="❚❚";$("#cp").style.opacity=0;$("#pbg").classList.add("play");tmr=setInterval(()=>{prog+=.6*parseFloat(speeds[spi]);if(prog>=100){prog=0;if(epn<10)epn++;else stop();renderWatch()}$("#pb").style.width=prog+"%"},100)}
