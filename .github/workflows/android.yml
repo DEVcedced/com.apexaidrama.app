@@ -55,6 +55,7 @@ jobs:
       - name: Configure AdMob and sync Capacitor
         run: |
           npm run admob
+          npm run android:auth-links
           npx cap sync android
 
       - name: Build debug APK
