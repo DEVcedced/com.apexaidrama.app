@@ -40,6 +40,7 @@
   let currentUser = null;
   let catalog = [];
   let currentEpisodes = [];
+  let playbackRequestId = 0;
   let unlockedEpisodeIds = new Set();
   let watchHistory = [];
   let pendingRewardRefresh = false;
@@ -156,10 +157,13 @@
   }
 
   async function loadPlayback(episode, startSeconds = 0) {
+    const requestId = ++playbackRequestId;
     const video = document.getElementById("episode-video");
     const message = document.getElementById("video-message");
     if (!video || !message) return;
     video.pause();
+    video.onended = null;
+    video.ontimeupdate = null;
     if (video._hls) { video._hls.destroy(); video._hls = null; }
     video.removeAttribute("src");
     video.load();
@@ -183,6 +187,7 @@
     video.hidden = true;
     try {
       const { data, error } = await sb.functions.invoke("stream-playback", { body: { episode_id: episode.id } });
+      if (requestId !== playbackRequestId) return;
       if (error) {
         if (error.context?.status === 404) throw new Error("Episode video is not available yet.");
         throw error;
@@ -195,9 +200,16 @@
         video._hls = hls;
         hls.loadSource(source);
         hls.attachMedia(video);
-        hls.on(window.Hls.Events.MANIFEST_PARSED, () => { video.hidden = false; message.hidden = true; });
+        hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          if (requestId !== playbackRequestId) return;
+          video.hidden = false;
+          message.hidden = true;
+        });
         hls.on(window.Hls.Events.ERROR, (_event, info) => {
-          if (info.fatal) { message.textContent = "Video playback failed. Try again later."; }
+          if (requestId === playbackRequestId && info.fatal) {
+            message.hidden = false;
+            message.textContent = "Video playback failed. Try again later.";
+          }
         });
       } else {
         video.src = source;
@@ -218,7 +230,9 @@
       } catch (progressError) {
         console.warn("Could not restore episode position", progressError);
       }
+      if (requestId !== playbackRequestId) return;
       const restorePosition = () => {
+        if (requestId !== playbackRequestId) return;
         const target = startSeconds > 0 ? startSeconds : resumePosition;
         if (target > 0 && Number.isFinite(video.duration) && video.duration > target + 1) {
           video.currentTime = target;
@@ -237,6 +251,7 @@
         }
       };
     } catch (error) {
+      if (requestId !== playbackRequestId) return;
       message.hidden = false;
       message.textContent = error.message?.includes("404") || error.message?.includes("not available")
         ? "This episode has no published video yet."
