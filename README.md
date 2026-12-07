@@ -41,12 +41,13 @@ The production project already has its database migrations recorded. Relevant ap
 - `20261207023003_harden_ad_episode_unlock_idempotency`
 - `20261207024158_harden_reward_transaction_idempotency`
 - `20261207050738_add_watchlist_and_progress_unique_keys`
+- `20261207050824_remove_duplicate_watch_library_indexes`
 
-The latest migration adds unique indexes on `watch_progress(user_id, episode_id)` and `watchlist(user_id, drama_id)`. This fixes the app's `upsert(..., { onConflict: "user_id,episode_id" })` path, which previously had no matching unique constraint. Duplicate-key preflight checks passed before the migration (both tables contained zero rows).
+The last two migrations are an audit correction: the original unique indexes on `watch_progress(user_id, episode_id)` and `watchlist(user_id, drama_id)` already existed. A redundant pair was briefly added during the audit and then removed. The original unique indexes remain; the app's watch-progress upsert was already supported. Supabase's duplicate-index warning was rechecked after cleanup.
 
 SQL files under `supabase/archive/` are reference snapshots from the source handoff, not runnable CLI migrations. Do not copy them into `supabase/migrations/` or apply them again; doing so could replay already-applied schema changes.
 
-The live project security checks currently report no warning-level findings. Reward RPC privileges were checked: anonymous execution is denied, user-facing unlock/check-in RPCs require authenticated users, and reward-credit RPCs are service-role-only.
+Reward RPC privileges were checked: anonymous execution is denied, user-facing unlock/check-in RPCs require authenticated users, and reward-credit RPCs are service-role-only.
 
 ## Android build requirements
 
@@ -92,7 +93,7 @@ Never commit service-role keys, Cloudflare API tokens, private signing keys, key
 
 ## Media dependency
 
-The source handoff reports 116 published episodes and no ready `episode_media` records. Playback requires uploading licensed videos to Cloudflare Stream and creating matching ready media records. Replace poster artwork with assets you have rights to use before commercial release.
+The source handoff reports 116 published episodes and no `episode_media` records. Playback requires uploading licensed videos to Cloudflare Stream and creating matching ready media records. Replace poster artwork with assets you have rights to use before commercial release.
 
 ## Build validation
 
