@@ -24,6 +24,7 @@ The production database migration history includes the core schema, reward econo
 - `20261207050738_add_watchlist_and_progress_unique_keys`
 - `20261207050824_remove_duplicate_watch_library_indexes`
 - `20261207050912_enforce_watch_progress_drama_episode_pair`
+- `20261207062921_create_source_linked_short_clips`
 
 The first audit migration briefly added duplicate indexes because equivalent unique indexes already existed. The next migration removed only the redundant indexes; original unique indexes remain. The final migration adds a composite foreign key so a watch-progress row cannot pair a drama ID with an episode belonging to a different drama. Preflight found zero mismatched rows.
 
@@ -36,6 +37,16 @@ SQL files under `supabase/archive/` are reference snapshots, not runnable migrat
 ## Playback dependency
 
 There are 8 published dramas and 116 published episodes. There are currently zero `episode_media` records, so no episode can play yet. Playback is intentionally denied until licensed video assets are uploaded to Cloudflare Stream, marked ready, and associated with the correct episode. The live `stream-playback` function verifies the user's Supabase session, published episode and drama, and free/unlocked entitlement before minting a one-hour Cloudflare Stream token.
+
+## Shorts and full-episode relationship
+
+The production database now has a `public.short_clips` metadata table. Each short references one canonical `episodes.id` and stores `start_seconds` / `end_seconds`; drama identity is derived through the episode relationship rather than duplicated. Multiple clips can reference the same episode. An exact duplicate source range for the same episode is rejected.
+
+Short clips are metadata-only records. There is no clip upload field or upload workflow. A clip cannot be published until its source episode has a ready Cloudflare Stream media record, and its end timestamp cannot exceed the known episode duration. Public feed reads require the clip, source episode, and parent drama to be published. Only admin users can create, edit, or delete clip metadata.
+
+The full-video catalog remains the existing `dramas` and `episodes` tables. The Shorts feed should query `short_clips` joined to `episodes` and `dramas`; the Full Videos feed should query the canonical `episodes` catalog. “Watch Full Episode” must navigate using the clip's `episode_id` and seek to `start_seconds`. Do not create a second drama or episode catalog.
+
+Important playback security constraint: a Cloudflare Stream token for the original episode authorizes the entire source asset, not just a timestamp range. Do not expose a full-episode token to a user who is only entitled to a short preview of a locked episode. Before enabling Shorts playback for locked episodes, implement a separately restricted clip asset/token path or explicitly limit previews to episodes the viewer is entitled to watch. Timestamp seeking is navigation, not an access-control boundary.
 
 ## AdMob configuration
 
