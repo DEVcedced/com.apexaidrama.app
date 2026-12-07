@@ -25,12 +25,14 @@ The production database migration history includes the core schema, reward econo
 - `20261207050824_remove_duplicate_watch_library_indexes`
 - `20261207050912_enforce_watch_progress_drama_episode_pair`
 - `20261207062921_create_source_linked_short_clips`
+- `20261207063013_consolidate_short_clip_read_policy_and_duration_guard`
+- `20261207062921_create_source_linked_short_clips`
 
-The first audit migration briefly added duplicate indexes because equivalent unique indexes already existed. The next migration removed only the redundant indexes; original unique indexes remain. The final migration adds a composite foreign key so a watch-progress row cannot pair a drama ID with an episode belonging to a different drama. Preflight found zero mismatched rows.
+The first watch-library audit migration briefly added duplicate indexes because equivalent unique indexes already existed. The next migration removed only the redundant indexes; original unique indexes remain. The watch-progress migration adds a composite foreign key so a watch-progress row cannot pair a drama ID with an episode belonging to a different drama. Preflight found zero mismatched rows. The Shorts migrations add source-episode-linked clip metadata, timestamp-range validation, admin-only content mutations, and a consolidated public/authenticated read policy. A follow-up trigger prevents an episode duration edit from invalidating existing clip ranges.
 
 The database linter currently reports no warning-level issues. Informational findings include private tables intentionally protected by RLS with no client policies, and several indexes not yet used because the user-library tables currently have no rows.
 
-Reward RPC privileges were checked: anonymous execution is denied, authenticated users can call only their own user-facing unlock/check-in paths, and reward-credit RPCs are service-role-only. RLS policies restrict user library rows to their owner and admin content mutations to members of `admin_users`.
+Reward RPC privileges were checked: anonymous execution is denied, authenticated users can call only their own user-facing unlock/check-in paths, and reward-credit RPCs are service-role-only. RLS policies restrict user library rows to their owner and admin content mutations to members of `admin_users`. The current Auth security advisor still reports leaked-password protection disabled; enable Supabase Auth password breach protection before production sign-ups.
 
 SQL files under `supabase/archive/` are reference snapshots, not runnable migrations. Do not replay them.
 
