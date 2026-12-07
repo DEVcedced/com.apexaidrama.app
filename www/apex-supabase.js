@@ -41,6 +41,7 @@
   let catalog = [];
   let currentEpisodes = [];
   let playbackRequestId = 0;
+  let episodeLoadRequestId = 0;
   let unlockedEpisodeIds = new Set();
   let watchHistory = [];
   let pendingRewardRefresh = false;
@@ -119,26 +120,32 @@
     if (typeof window.renderWatch === "function" && D.length) window.renderWatch();
   }
 
-  async function loadEpisodes(drama) {
-    if (!drama?.id) return;
+  async function loadEpisodes(drama, requestId = ++episodeLoadRequestId) {
+    if (!drama?.id) return false;
     const { data, error } = await sb.from("episodes")
       .select("id,drama_id,episode_number,title,coin_cost,is_free,duration_seconds")
       .eq("drama_id", drama.id)
       .eq("is_published", true)
       .order("episode_number", { ascending: true });
     if (error) throw error;
-    currentEpisodes = data || [];
-    unlockedEpisodeIds = new Set();
+    if (requestId !== episodeLoadRequestId) return false;
+    const episodes = data || [];
+    let unlockedIds = new Set();
     if (currentUser) {
       const { data: unlocked, error: unlockError } = await sb.from("episode_unlocks")
         .select("episode_id").eq("user_id", currentUser.id);
       if (unlockError) throw unlockError;
-      unlockedEpisodeIds = new Set((unlocked || []).map((row) => row.episode_id));
+      if (requestId !== episodeLoadRequestId) return false;
+      unlockedIds = new Set((unlocked || []).map((row) => row.episode_id));
     }
+    if (requestId !== episodeLoadRequestId) return false;
+    currentEpisodes = episodes;
+    unlockedEpisodeIds = unlockedIds;
     renderEpisodeGrid("#eg");
     renderEpisodeGrid("#sg");
     const episode = currentEpisodes.find((row) => row.episode_number === epn);
     if (episode) await loadPlayback(episode);
+    return true;
   }
 
   function renderEpisodeGrid(selector) {
@@ -522,15 +529,25 @@
   };
 
   window.watch = async function watch(index) {
-    if (!D[index]) return;
+    if (!D[index]) return false;
+    const requestId = ++episodeLoadRequestId;
+    playbackRequestId += 1;
     window.stop();
     cur = index;
     epn = 1;
     currentEpisodes = [];
+    unlockedEpisodeIds = new Set();
     window.renderWatch();
     window.go("watch");
-    try { await loadEpisodes(D[index]); }
-    catch (error) { toastSafe("Could not load episodes. Check your connection."); console.error(error); }
+    try {
+      return await loadEpisodes(D[index], requestId);
+    } catch (error) {
+      if (requestId === episodeLoadRequestId) {
+        toastSafe("Could not load episodes. Check your connection.");
+        console.error(error);
+      }
+      return false;
+    }
   };
 
   window.pick = async function pick(number, startSeconds = 0) {
