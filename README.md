@@ -8,11 +8,12 @@ This repository is being populated from the supplied `APEX_AI_DRAMA_COMPLETE.zip
 
 - Capacitor 9 app configuration and npm dependency manifest.
 - Supabase public project configuration and AdMob public unit configuration.
-- AdMob Android manifest setup and inline-JavaScript validation scripts.
-- Supabase Edge Function sources for AdMob SSV verification and Cloudflare Stream playback.
+- Native AdMob controller and Android manifest setup script.
+- Supabase Edge Function source for AdMob SSV verification and Cloudflare Stream playback.
+- Reference SQL snapshots archived outside the active Supabase migration directory.
 - Build instructions and environment variable names.
 
-**The app is not yet buildable from this repository.** The main UI and client source files (`www/index.html`, `www/apex-supabase.js`, `www/admob.js`), SQL migrations, and original source archive have not yet been committed. The package build scripts reference those missing files. Do not run a release build from this incomplete repository.
+**The app is not yet buildable from this repository.** The main UI and backend client files (`www/index.html` and `www/apex-supabase.js`) are still missing. Do not run a release build from this incomplete repository.
 
 ## Coin economy
 
@@ -25,7 +26,22 @@ Target configuration from the supplied project:
 - Paid episodes may be unlocked with a rewarded ad without spending coins.
 - No VIP, subscription, or subscription billing system.
 
-The AdMob SSV function verifies Google's ECDSA signature and checks the configured rewarded unit, reward item/amount, callback timestamp, user ID, transaction ID, and placement metadata before calling the service-role-only reward RPC. The browser callback must never directly credit coins.
+The deployed AdMob SSV function is version 6. It verifies Google's ECDSA signature and checks the configured rewarded unit, reward item/amount, callback timestamp, user ID, transaction ID, and placement metadata before calling the service-role-only reward RPC. The dashboard test callback was acknowledged with HTTP 200 by version 5; the latest version 6 includes that same test-callback handling. The browser callback must never directly credit coins.
+
+## Supabase migration state
+
+The production project already has its database migrations recorded. Relevant applied versions include:
+
+- `20261207020655_secure_rewards_and_daily_checkin`
+- `20261207022310_coin_only_economy_and_ad_episode_unlocks`
+- `20261207022637_episode_free_window_cross_season_fix`
+- `20261207022838_remove_vip_unlock_api_contract`
+- `20261207023003_harden_ad_episode_unlock_idempotency`
+- `20261207024158_harden_reward_transaction_idempotency`
+
+SQL files under `supabase/archive/` are reference snapshots from the source handoff, not runnable CLI migrations. Do not copy them into `supabase/migrations/` or apply them again; doing so could replay already-applied schema changes.
+
+The live project security checks currently report no warning-level findings. Reward RPC privileges were checked: anonymous execution is denied, user-facing unlock/check-in RPCs require authenticated users, and reward-credit RPCs are service-role-only.
 
 ## Android build requirements
 
