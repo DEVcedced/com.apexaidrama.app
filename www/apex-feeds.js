@@ -224,17 +224,25 @@
 
   async function loadFeeds() {
     const request = ++feedLoadRequest;
+    if (!publicFeed || !supabase) return false;
     try {
-      const [fullResult, clipResult] = await Promise.all([
-        publicFeed.from("full_video_feed").select("*").order("created_at", { ascending: false }).limit(100),
-        publicFeed.from("short_clips")
-          .select("id,episode_id,title,description,thumbnail_url,start_seconds,end_seconds,created_at")
-          .eq("is_published", true).order("created_at", { ascending: false }).limit(100)
-      ]);
+      // full_video_feed is SECURITY INVOKER and joins episode_media.
+      // Query it through the signed-in client: anon has no SELECT grant on
+      // episode_media. Keep public clip metadata independent so a full-feed
+      // permission error cannot suppress the Shorts feed.
+      const fullQuery = api?.user
+        ? supabase.from("full_video_feed").select("*").order("created_at", { ascending: false }).limit(100)
+        : Promise.resolve({ data: [], error: null });
+      const clipQuery = publicFeed.from("short_clips")
+        .select("id,episode_id,title,description,thumbnail_url,start_seconds,end_seconds,created_at")
+        .eq("is_published", true).order("created_at", { ascending: false }).limit(100);
+      const [fullResult, clipResult] = await Promise.all([fullQuery, clipQuery]);
       if (request !== feedLoadRequest) return false;
-      if (fullResult.error) throw fullResult.error;
+      if (fullResult.error) {
+        console.warn("Full video feed unavailable", fullResult.error);
+        fullEpisodes = [];
+      } else fullEpisodes = fullResult.data || [];
       if (clipResult.error) throw clipResult.error;
-      fullEpisodes = fullResult.data || [];
       const clipRows = clipResult.data || [];
       if (clipRows.length) {
         const ids = [...new Set(clipRows.map((c) => c.episode_id))];
@@ -255,8 +263,11 @@
       return true;
     } catch (error) {
       if (request !== feedLoadRequest) return false;
-      console.error("Video feeds unavailable", error);
-      if (fullList) fullList.innerHTML = '<div class="meta">Could not load the full video feed. Check your connection.</div>';
+      console.error("Shorts feed unavailable", error);
+      clips = [];
+      fullEpisodes = [];
+      renderFullVideos();
+      renderShorts();
       if (shortMessage) {
         shortMessage.hidden = false;
         shortMessage.textContent = "Could not load Shorts. Check your connection.";
