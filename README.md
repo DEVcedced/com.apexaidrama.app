@@ -91,4 +91,4 @@ The source handoff reports 116 published episodes and no ready `episode_media` r
 
 ## Build validation
 
-A local dependency install was attempted in the available environment but did not complete before timeout. The environment has Node.js 22.16.0, below the declared Node.js 24 minimum. No APK build or device test has been performed here.
+The source bundle passes JavaScript syntax checks for the app entry, Supabase client, AdMob controller, manifest script, and inline HTML script. The AdMob manifest injector also passed an isolated fixture test. A dependency install was attempted but timed out. The available environment has Node.js 22.16.0 (below the declared Node.js 24 minimum), JDK 21, and no Android SDK configured. No Gradle build, APK build, or physical-device test has been performed.
