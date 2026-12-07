@@ -3,6 +3,17 @@
 
   const api = window.apex;
   const supabase = api?.supabase;
+  const config = window.APEX_CONFIG;
+  const publicFeed = window.supabase?.createClient && config?.supabaseUrl && config?.supabasePublishableKey
+    ? window.supabase.createClient(config.supabaseUrl, config.supabasePublishableKey, {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+          detectSessionInUrl: false,
+          storageKey: "apex.public.feed"
+        }
+      })
+    : null;
   const shortVideo = document.getElementById("short-video");
   const shortMessage = document.getElementById("short-message");
   const fullList = document.getElementById("full-list");
@@ -194,8 +205,8 @@
   async function loadFeeds() {
     try {
       const [fullResult, clipResult] = await Promise.all([
-        supabase.from("full_video_feed").select("*").order("created_at", { ascending: false }).limit(100),
-        supabase.from("short_clips")
+        publicFeed.from("full_video_feed").select("*").order("created_at", { ascending: false }).limit(100),
+        publicFeed.from("short_clips")
           .select("id,episode_id,title,description,thumbnail_url,start_seconds,end_seconds,created_at")
           .eq("is_published", true).order("created_at", { ascending: false }).limit(100)
       ]);
@@ -205,7 +216,7 @@
       const clipRows = clipResult.data || [];
       if (clipRows.length) {
         const ids = [...new Set(clipRows.map((c) => c.episode_id))];
-        const { data: episodes, error } = await supabase.from("episodes")
+        const { data: episodes, error } = await publicFeed.from("episodes")
           .select("id,drama_id,episode_number,title,coin_cost,is_free,duration_seconds,drama:dramas!inner(id,title,genre,poster_url,backdrop_url)")
           .in("id", ids).eq("is_published", true);
         if (error) throw error;
@@ -229,5 +240,5 @@
 
   document.getElementById("full-q")?.addEventListener("input", renderFullVideos);
   shortVideo?.addEventListener("click", window.toggleShortPlayback);
-  if (api?.supabase) void loadFeeds();
+  if (api?.supabase && publicFeed) void loadFeeds();
 })();
