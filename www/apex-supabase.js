@@ -26,7 +26,7 @@
     auth: {
       autoRefreshToken: true,
       persistSession: true,
-      detectSessionInUrl: false,
+      detectSessionInUrl: true,
       storageKey: "apex.auth.v2"
     },
     global: { headers: { "X-Client-Info": `apex-ai-drama/${config.appVersion}` } }
@@ -288,6 +288,44 @@
     toastSafe(`Signed in as ${user.email || "your account"}`);
   }
 
+  let pendingConfirmationEmail = "";
+
+  function getEmailRedirectUrl() {
+    const configured = typeof config.authRedirectUrl === "string" ? config.authRedirectUrl.trim() : "";
+    if (configured) {
+      try {
+        const url = new URL(configured);
+        return url.protocol === "https:" ? url.href : null;
+      } catch { return null; }
+    }
+    return window.Capacitor?.isNativePlatform?.() ? null : window.location.origin;
+  }
+
+  window.resendConfirmation = async function resendConfirmation() {
+    const email = pendingConfirmationEmail || document.getElementById("ae").value.trim().toLowerCase();
+    const errorNode = document.getElementById("aerr");
+    const button = document.getElementById("aresend");
+    if (!/^\\S+@\\S+\\.\\S+$/.test(email)) {
+      errorNode.textContent = "Enter the email address used to create your account.";
+      return;
+    }
+    button.disabled = true;
+    try {
+      const options = getEmailRedirectUrl() ? { emailRedirectTo: getEmailRedirectUrl() } : {};
+      const { error } = await sb.auth.resend({ type: "signup", email, options });
+      if (error) throw error;
+      pendingConfirmationEmail = email;
+      errorNode.textContent = "Confirmation email sent. Check your inbox and spam folder.";
+    } catch (error) {
+      const message = String(error?.message || "");
+      errorNode.textContent = /rate limit/i.test(message)
+        ? "Please wait before requesting another confirmation email."
+        : "Could not resend the confirmation email. Check your email address and try again.";
+    } finally {
+      button.disabled = false;
+    }
+  };
+
   window.submitAuth = async function submitAuth() {
     const email = document.getElementById("ae").value.trim().toLowerCase();
     const password = document.getElementById("ap").value;
@@ -303,13 +341,20 @@
         const { data, error } = await sb.auth.signUp({
           email,
           password,
-          options: { data: { full_name: name.slice(0, 80) || email.split("@")[0] } }
+          options: {
+            data: { full_name: name.slice(0, 80) || email.split("@")[0] },
+            ...(getEmailRedirectUrl() ? { emailRedirectTo: getEmailRedirectUrl() } : {})
+          }
         });
         if (error) throw error;
         if (!data.session) {
-          errorNode.textContent = "Account created. Confirm your email, then sign in.";
+          pendingConfirmationEmail = email;
+          errorNode.textContent = "Account created. Check your inbox and spam folder, then confirm your email before signing in.";
+          document.getElementById("aresend").hidden = false;
           return;
         }
+        pendingConfirmationEmail = "";
+        document.getElementById("aresend").hidden = true;
         await activateUser(data.user);
       } else {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -325,6 +370,7 @@
 
   function friendlyAuthError(error) {
     const message = String(error?.message || "");
+    if (/email not confirmed|email_not_confirmed/i.test(message)) return "Confirm your email using the link we sent, then sign in. You can request a new link below.";
     if (/invalid login credentials/i.test(message)) return "Email or password is incorrect.";
     if (/already registered/i.test(message)) return "This email already has an account.";
     if (/password/i.test(message)) return "Password does not meet the security requirements.";
