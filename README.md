@@ -61,6 +61,7 @@ Requirements: Node.js 24+, JDK 21, Android Studio, Android SDK/platform tools (A
 npm install
 npm run build
 npx cap add android
+npm run android:configure
 npm run admob
 npx cap sync android
 npx cap open android
