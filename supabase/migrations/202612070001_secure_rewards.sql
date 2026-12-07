@@ -79,7 +79,7 @@ declare v_balance integer; v_today_count integer; v_existing_user uuid;
 begin
   if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception 'SERVICE_ROLE_REQUIRED' using errcode='42501'; end if;
   if p_user_id is null or p_transaction_id is null or length(p_transaction_id)<8 or length(p_transaction_id)>200
-    or p_ad_unit is null or p_reward_item<>'coins' or p_reward_amount<>10 or p_callback_timestamp is null then
+    or p_ad_unit is null or p_reward_item<>'Coins' or p_reward_amount<>10 or p_callback_timestamp is null then
     raise exception 'INVALID_REWARD_CALLBACK' using errcode='22023';
   end if;
   insert into public.coin_wallets(user_id) values(p_user_id) on conflict(user_id) do nothing;
