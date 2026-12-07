@@ -526,6 +526,7 @@
     currentEpisodes = [];
     unlockedEpisodeIds = new Set();
     watchHistory = [];
+    const signOutRequest = sb.auth.signOut();
     currentUser = null;
     me = null;
     setWallet(0);
@@ -539,6 +540,8 @@
     document.getElementById("wp").classList.add("off");
     P.splice(0, P.length, mk("Alex"));
     window.renderProfile();
+    try { await signOutRequest; }
+    catch (error) { console.warn("Sign out error", error); }
   };
 
   window.save = persistProfiles;
