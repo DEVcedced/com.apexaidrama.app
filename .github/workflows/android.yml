@@ -34,21 +34,14 @@ jobs:
           java-version: 21
 
       - name: Configure Android SDK
-        shell: bash
-        run: |
-          set -euo pipefail
-          : "${ANDROID_HOME:?Android SDK is not preinstalled on this runner}"
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          printf "y\n%.0s" {1..100} | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            "platform-tools" \
-            "platforms;android-36" \
-            "build-tools;36.0.0"
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools, platforms;android-36, build-tools;36.0.0
 
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Restore frontend and run source checks
+      - name: Validate frontend source and build vendors
         run: npm run build
 
       - name: Generate Android project
