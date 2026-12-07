@@ -325,6 +325,7 @@
     await syncWatchlist().catch((error) => console.warn("Watchlist unavailable", error));
     await loadWatchHistory().catch((error) => console.warn("Watch history unavailable", error));
     if (typeof window.renderProfile === "function") window.renderProfile();
+    if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
     toastSafe(`Signed in as ${user.email || "your account"}`);
   }
 
@@ -473,6 +474,8 @@
     document.getElementById("auth").classList.add("off");
     setWallet(0);
     if (typeof window.renderProfile === "function") window.renderProfile();
+    window.stop();
+    if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
     toastSafe("Guest mode. Sign in to sync progress or earn coins.");
   };
 
@@ -482,6 +485,8 @@
     currentUser = null;
     me = null;
     setWallet(0);
+    window.stop();
+    if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
     window.go("home");
     document.getElementById("ae").value = "";
     document.getElementById("ap").value = "";
@@ -793,6 +798,8 @@
       currentUser = null;
       me = null;
       setWallet(0);
+      window.stop();
+      if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
       return;
     }
   });
