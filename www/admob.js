@@ -22,22 +22,18 @@
       let consent;
       try {
         consent = await AdMob.requestConsentInfo();
-        if (consent?.status === "REQUIRED") {
-          if (!consent.isConsentFormAvailable) {
-            console.warn("Consent is required but the UMP form is not available; ads remain disabled.");
-            return;
-          }
+        if (consent?.isConsentFormAvailable && consent.status === "REQUIRED") {
           consent = await AdMob.showConsentForm();
         }
       } catch (error) {
         console.warn("AdMob consent flow failed; ads remain disabled.", error);
         return;
       }
-      if (!consent || !["NOT_REQUIRED", "OBTAINED"].includes(consent.status)) {
-        console.warn("AdMob consent is unresolved; ads remain disabled.");
+      if (!consent?.canRequestAds) {
+        console.info("AdMob consent does not permit ad requests; ads remain disabled.");
         return;
       }
-      await AdMob.initialize({ initializeForTesting: config.testing === true });
+      await AdMob.initialize();
       startBannerController();
     } catch (error) {
       console.error("AdMob initialization failed", error);
