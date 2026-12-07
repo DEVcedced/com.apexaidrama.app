@@ -128,16 +128,29 @@
       if (request !== clipRequest) return;
       if (error) throw error;
       if (!data?.playback_url) throw new Error("Source episode video is not available.");
+      let clipStarted = false;
       const begin = () => {
-        if (request !== clipRequest) return;
-        try { shortVideo.currentTime = clip.start_seconds; } catch { /* Wait for seekable media. */ }
+        if (request !== clipRequest || clipStarted) return;
+        clipStarted = true;
+        const start = Math.max(0, Number(clip.start_seconds) || 0);
+        const end = Math.max(start, Number(clip.end_seconds) || start);
+        try { shortVideo.currentTime = start; } catch { /* Browser will seek when media becomes seekable. */ }
         shortVideo.hidden = false;
         shortMessage.hidden = true;
         shortVideo.muted = true;
         shortVideo.play().catch(() => {
+          if (request !== clipRequest) return;
           shortMessage.hidden = false;
           shortMessage.textContent = "Tap Play / Pause to start this clip.";
         });
+        shortVideo.ontimeupdate = () => {
+          if (request !== clipRequest) return;
+          if (shortVideo.currentTime >= end) {
+            shortVideo.pause();
+            shortMessage.hidden = false;
+            shortMessage.textContent = "Clip finished. Watch the full episode to continue.";
+          }
+        };
       };
       shortVideo.addEventListener("loadedmetadata", begin, { once: true });
       if (window.Hls?.isSupported()) {
@@ -156,13 +169,7 @@
       } else {
         shortVideo.src = data.playback_url;
       }
-      shortVideo.ontimeupdate = () => {
-        if (shortVideo.currentTime >= clip.end_seconds) {
-          shortVideo.pause();
-          shortMessage.hidden = false;
-          shortMessage.textContent = "Clip finished. Watch the full episode to continue.";
-        }
-      };
+
     } catch (error) {
       if (request !== clipRequest) return;
       shortMessage.hidden = false;
