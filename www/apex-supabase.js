@@ -204,9 +204,14 @@
         video.hidden = false;
         message.hidden = true;
       }
-      video.onended = () => saveWatchProgress(episode, video.currentTime, video.duration);
+      let lastProgressSave = 0;
+      video.onended = () => saveWatchProgress(episode, video.currentTime, video.duration, true);
       video.ontimeupdate = () => {
-        if (Math.floor(video.currentTime) % 15 === 0) saveWatchProgress(episode, video.currentTime, video.duration).catch(() => {});
+        const position = Math.floor(video.currentTime);
+        if (position - lastProgressSave >= 15) {
+          lastProgressSave = position;
+          saveWatchProgress(episode, position, video.duration).catch(() => {});
+        }
       };
     } catch (error) {
       message.hidden = false;
@@ -217,7 +222,7 @@
     }
   }
 
-  async function saveWatchProgress(episode, position, duration) {
+  async function saveWatchProgress(episode, position, duration, force = false) {
     if (!currentUser || !episode?.id || !Number.isFinite(position)) return;
     const row = {
       user_id: currentUser.id,
