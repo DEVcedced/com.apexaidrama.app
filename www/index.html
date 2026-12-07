@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>APEX AI DRAMA</title>
+<link rel="icon" type="image/svg+xml" href="assets/apex-mark.svg">
+<meta name="theme-color" content="#10071F">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bk:#070709;--ch:#111116;--g:#D4AF37;--g2:#F3D179;--tx:#f4f1e8;--mu:#8d8a82;--gl:rgba(255,255,255,.06);--bd:rgba(212,175,55,.22);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
@@ -142,13 +144,36 @@ nav .mid.on{color:#1a1405}
 .full-info small{display:block;color:var(--mu);font-size:11px;margin-top:5px}
 .full-watch{border:1px solid var(--g);background:rgba(212,175,55,.12);color:var(--g2);border-radius:18px;padding:7px 10px;font-size:11px;white-space:nowrap}
 .feed-empty{position:absolute;z-index:7;left:22px;right:22px;top:48%;transform:translateY(-50%);text-align:center;color:#fff;background:rgba(10,10,14,.76);border:1px solid var(--bd);border-radius:16px;padding:20px;line-height:1.5}
+ .short-exit{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:9}.apex-watermark{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));right:14px;z-index:8;display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid rgba(212,175,55,.48);border-radius:8px;background:rgba(0,0,0,.38);color:rgba(255,255,255,.82);font:700 9px/1 Inter,system-ui,sans-serif;letter-spacing:1.2px;text-shadow:0 1px 5px #000;pointer-events:none;user-select:none}.apex-watermark .mark{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--g2),var(--g));color:#1a1405;font:900 11px Cinzel,serif;text-shadow:none}
+
+/* APEX premium identity */
+.apex-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.apex-brand img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 0 9px rgba(188,94,255,.42))}
+.apex-brand .brand-copy{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.apex-brand .brand-copy strong{font:800 14px Cinzel,Georgia,serif;letter-spacing:1.5px;background:linear-gradient(110deg,#fff0b5,#d7a83c 52%,#fff0b5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.apex-brand .brand-copy small{font:600 8px Inter,sans-serif;letter-spacing:2.6px;color:#c8a5ff;margin-top:4px}
+#apex-splash{position:absolute;inset:0;z-index:200;background:radial-gradient(ellipse at 50% 38%,#30105b 0%,#10071f 40%,#030207 78%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;opacity:1;visibility:visible;transition:opacity .55s ease,visibility .55s ease}
+#apex-splash::before,#apex-splash::after{content:"";position:absolute;width:150%;height:1px;background:linear-gradient(90deg,transparent,#9b55ff,#ffd879,transparent);transform:rotate(-22deg);opacity:.55;box-shadow:0 0 22px #a855f7}
+#apex-splash::before{top:22%}#apex-splash::after{bottom:22%;transform:rotate(22deg)}
+#apex-splash.off{opacity:0;visibility:hidden;pointer-events:none}
+.apex-splash-logo{width:174px;height:174px;filter:drop-shadow(0 0 25px rgba(255,191,66,.35));animation:apex-rise .8s ease both}
+.apex-splash-title{margin-top:20px;font:800 32px Cinzel,Georgia,serif;letter-spacing:3px;background:linear-gradient(120deg,#fff5c8,#d6a333 50%,#fff1b2);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 22px rgba(240,181,68,.18)}
+.apex-splash-sub{margin-top:7px;font:700 11px Inter,sans-serif;letter-spacing:5px;color:#e4c8ff}
+.apex-splash-tag{margin-top:25px;color:#d9c8ee;font:500 12px Inter,sans-serif;letter-spacing:1px}
+.apex-splash-loader{width:112px;height:2px;margin-top:30px;background:rgba(255,255,255,.12);overflow:hidden;border-radius:2px}
+.apex-splash-loader i{display:block;width:35%;height:100%;background:linear-gradient(90deg,#a855f7,#ffe08a);box-shadow:0 0 12px #d7a83c;animation:apex-load 1.25s ease-in-out infinite}
+@keyframes apex-load{from{transform:translateX(-120%)}to{transform:translateX(320%)}}
+@keyframes apex-rise{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.apex-splash-logo,.apex-splash-loader i{animation:none}}
+
 </style>
 </head>
 <body>
 <div id="app">
+<div id="apex-splash" aria-label="APEX AI DRAMA loading"><img class="apex-splash-logo" src="assets/apex-mark.svg" alt=""><div class="apex-splash-title">APEX</div><div class="apex-splash-sub">AI DRAMA</div><div class="apex-splash-tag">WATCH · ENJOY · COLLECT COINS</div><div class="apex-splash-loader"><i></i></div></div>
 <div class="toast" id="toast"></div>
 <div id="auth">
- <div class="hd gold" style="font-size:26px;font-weight:800;text-align:center;letter-spacing:2px">◆ APEX AI DRAMA</div>
+ <div class="apex-brand" style="justify-content:center;margin-bottom:22px"><img src="assets/apex-mark.svg" alt=""><div class="brand-copy"><strong style="font-size:22px">APEX</strong><small>AI DRAMA</small></div></div>
  <div id="atl" class="hd" style="text-align:center;margin:26px 0 4px;font-size:18px"></div>
  <div style="text-align:center;font-size:12px;color:var(--mu)" id="asub"></div>
  <input class="search" id="an" placeholder="Display name" autocomplete="name">
@@ -164,7 +189,7 @@ nav .mid.on{color:#1a1405}
 <!-- HOME -->
 <section class="scr on" id="home">
  <div class="top">
-  <div class="row"><div class="brand hd gold">◆ APEX AI DRAMA</div><div class="pill">🪙 <span class="coins">0</span></div></div>
+  <div class="row"><div class="apex-brand"><img src="assets/apex-mark.svg" alt=""><div class="brand-copy"><strong>APEX</strong><small>AI DRAMA</small></div></div><div class="pill">🪙 <span class="coins">0</span></div></div>
   <input class="search" id="q" placeholder="🔍  Search AI dramas…">
  </div>
  <h3 class="hd">Most Watched &amp; Trending</h3>
@@ -178,7 +203,8 @@ nav .mid.on{color:#1a1405}
 <!-- SHORTS -->
 <section class="scr" id="shorts" style="inset:0;overflow:hidden;padding:0">
  <div class="feed" id="feed">
-  <div class="stage"><div class="bgimg" id="sbg"></div><video id="short-video" playsinline webkit-playsinline preload="metadata" hidden></video></div><div id="short-message" class="feed-empty">Loading published short clips…</div>
+  <div class="stage"><div class="bgimg" id="sbg"></div><video id="short-video" playsinline webkit-playsinline preload="metadata" hidden></video><div class="apex-watermark" aria-label="APEX AI DRAMA"><span class="mark">A</span> APEX AI DRAMA</div></div><div id="short-message" class="feed-empty">Loading published short clips…</div>
+  <button class="cb short-exit" type="button" onclick="go('home')" aria-label="Back to Home">‹</button>
   <div class="ftabs"><span class="on" id="tfy">For You</span></div>
   <div class="cap" id="cap"></div>
   <div class="schip" id="sch"></div>
@@ -192,7 +218,7 @@ nav .mid.on{color:#1a1405}
 
 <!-- WATCH -->
 <section class="scr" id="watch" style="inset:0;overflow:hidden;padding:0">
- <div class="player" id="pl" style="position:absolute;inset:0;margin:0;border:0;border-radius:0;width:100%;max-height:none;aspect-ratio:auto"><div class="pbg" id="pbg"></div><video id="episode-video" playsinline controls preload="metadata" hidden></video><div id="video-message" class="video-message">Select an episode to load video.</div><div class="vig"></div><div class="cpl" id="cp" hidden>▶</div></div>
+ <div class="player" id="pl" style="position:absolute;inset:0;margin:0;border:0;border-radius:0;width:100%;max-height:none;aspect-ratio:auto"><div class="pbg" id="pbg"></div><video id="episode-video" playsinline controls preload="metadata" hidden></video><div class="apex-watermark" aria-label="APEX AI DRAMA"><span class="mark">A</span> APEX AI DRAMA</div><div id="video-message" class="video-message">Select an episode to load video.</div><div class="vig"></div><div class="cpl" id="cp" hidden>▶</div></div>
  <div class="wtop"><button class="cb" onclick="go('home')">‹</button><div class="brand hd gold" id="wt" style="font-size:14px"></div></div>
  <button class="epb" onclick="sheet(1)">☰ Eps</button>
  <div class="ctl2"><button class="cb" id="pp" onclick="playp()">▶</button><div class="bar"><i id="pb"></i></div><span style="font-size:11px" id="wep"></span><button class="cb sp" id="spd" onclick="speed()">1.0x</button></div>
@@ -210,7 +236,7 @@ nav .mid.on{color:#1a1405}
  <div class="top"><div class="brand hd gold">APEX REWARDS</div></div>
  <div class="wal"><div style="font-size:11px;color:var(--mu);letter-spacing:2px">APEX GOLD WALLET</div>
   <div class="big gold"><span class="coins">0</span> 🪙</div>
-  <div class="row" style="margin:6px 0 14px;font-size:12px;color:var(--g2)">10 coins per verified ad · Maximum 5 rewarded ads per day</div>
+  <div class="row" style="margin:6px 0 14px;font-size:12px;color:var(--g2)">10 coins per verified ad · <span id="ad-usage">0/5 ads used today</span></div>
   <div class="meta" style="padding:0 14px 10px">First 3 episodes of every drama are free. Other episodes cost 40 coins, or one verified rewarded ad.</div>
   </div>
  <h3 class="hd">7-Day Check-In</h3><div class="days" id="days"></div>
@@ -233,7 +259,7 @@ nav .mid.on{color:#1a1405}
 
 <div class="sheet" id="sh"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b class="hd" id="sht"></b><span style="cursor:pointer;color:var(--mu)" onclick="sheet(0)">✕</span></div><div class="grid" id="sg"></div><h3 class="hd" style="margin:18px 0 10px">Drama Library</h3><div class="car" id="lib" style="padding:0"></div></div>
 
-<div id="wp" class="off"><div class="hd gold" style="font-size:20px;font-weight:800;letter-spacing:2px;text-align:center">◆ APEX AI DRAMA</div><div class="hd" id="wpt" style="font-size:26px;text-align:center;margin:40px 0 8px"></div><div id="wph" style="text-align:center;font-size:12px;color:var(--mu);margin-bottom:24px;min-height:16px"></div><div id="wpg"></div><button class="btn bo" id="wpm" onclick="manage=!manage;renderPicker()" style="margin:34px auto 0;display:block;border-radius:4px;letter-spacing:2px"></button></div>
+<div id="wp" class="off"><div class="apex-brand" style="justify-content:center"><img src="assets/apex-mark.svg" alt=""><div class="brand-copy"><strong style="font-size:20px">APEX</strong><small>AI DRAMA</small></div></div><div class="hd" id="wpt" style="font-size:26px;text-align:center;margin:40px 0 8px"></div><div id="wph" style="text-align:center;font-size:12px;color:var(--mu);margin-bottom:24px;min-height:16px"></div><div id="wpg"></div><button class="btn bo" id="wpm" onclick="manage=!manage;renderPicker()" style="margin:34px auto 0;display:block;border-radius:4px;letter-spacing:2px"></button></div>
 <div class="sheet" id="psh"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b class="hd">Choose a profile</b><span style="cursor:pointer;color:var(--mu)" onclick="$('#psh').classList.remove('on')">✕</span></div><div class="grid" id="pc" style="grid-template-columns:repeat(3,1fr)"></div></div>
 <nav id="nav">
  <button class="on" data-t="home"><i>⌂</i>Home</button>
@@ -267,7 +293,7 @@ function renderHome(){
 }
 $("#q").oninput=renderHome;
 function toggleList(){mylist.has(0)?mylist.delete(0):mylist.add(0);toast(mylist.has(0)?"Added to My List":"Removed");renderHome();renderProfile()}
-function go(t){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));sheet(0);$("#psh").classList.remove("on");$("nav").style.display=t=="watch"?"none":"";$("#app").classList.toggle("fs",t=="watch");if(t!="watch")stop();if(t!="shorts")window.apexShorts?.stop();if(t=="full-videos")window.renderFullVideos?.()}
+function go(t){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));sheet(0);$("#psh").classList.remove("on");$("nav").style.display=(t==="watch"||t==="shorts")?"none":"";$("#app").classList.toggle("fs",t=="watch");if(t!="watch")stop();if(t!="shorts")window.apexShorts?.stop();if(t=="full-videos")window.renderFullVideos?.()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
 function watch(i){cur=i;epn=1;renderWatch();go("watch")}
 // SHORTS
@@ -325,6 +351,7 @@ function renderPicker(){$("#wpt").textContent=manage?"Manage Profiles":"Who's wa
 function pickWho(i){if(manage){const n=(E.indexOf(P[i][1])+1)%6;P[i][1]=E[n];P[i][2]=C[n];save();renderPicker();return}pr=i;$("#wp").classList.add("off");renderProfile();toast("Watching as "+P[i][0])}
 function delProfile(i){P.splice(i,1);pr=0;save();renderPicker()}
 authMode("in");
+window.addEventListener("load",()=>setTimeout(()=>document.getElementById("apex-splash")?.classList.add("off"),1050),{once:true});
 renderHome();renderShorts();renderWatch();renderDays();renderMis();renderProfile();
 
 </script>
