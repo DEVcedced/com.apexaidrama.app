@@ -21,11 +21,11 @@ write(path.join(iconDir,"ic_launcher_round.xml"),`<adaptive-icon xmlns:android="
 write(path.join(android,"res","values","apex_branding.xml"),`<resources><color name="apex_icon_background">#10071F</color><color name="apex_splash_background">#080311</color></resources>`);
 write(path.join(android,"res","drawable","apex_splash_mark.xml"),vector);
 let manifest=fs.readFileSync(manifestPath,"utf8");
-const appTag=manifest.match(/<application\\b[^>]*>/);
+const appTag=manifest.match(/<application\b[^>]*>/);
 if(!appTag)throw new Error("AndroidManifest.xml has no application element.");
 let updatedAppTag=appTag[0];
 const setAndroidAttribute=(tag,name,value)=>{
- const pattern=new RegExp('\\\\s+android:'+name+'="[^"]*"');
+ const pattern=new RegExp('\\s+android:'+name+'="[^"]*"');
  if(pattern.test(tag))return tag.replace(pattern,' android:'+name+'="'+value+'"');
  return tag.replace(/>$/,' android:'+name+'="'+value+'">');
 };
