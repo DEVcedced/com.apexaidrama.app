@@ -400,6 +400,7 @@
   }
 
   let pendingConfirmationEmail = "";
+  let adsUsedToday = 0;
 
   const NATIVE_AUTH_REDIRECT = "com.apexaidrama.app://auth/callback";
   function isNativeRuntime() {
@@ -752,8 +753,9 @@
     if (!currentUser) {
       streak = 0;
       claimed = false;
+      adsUsedToday = 0;
       if (typeof window.renderDays === "function") window.renderDays();
-      return;
+      return { streak_day: 1, claimed_today: false, ads_used_today: 0 };
     }
     const { data, error } = await sb.rpc("get_daily_checkin_status");
     if (error) throw error;
@@ -761,9 +763,10 @@
     if (!status) throw new Error("Daily reward status is unavailable.");
     streak = Math.max(1, Math.min(7, Number(status.streak_day) || 1));
     claimed = status.claimed_today === true;
+    adsUsedToday = Math.max(0, Math.min(5, Number(status.ads_used_today) || 0));
     if (typeof window.renderDays === "function") window.renderDays();
+    return status;
   }
-
   window.checkin = async function checkin() {
     const userId = currentUser?.id;
     const activationId = authActivationId;
@@ -808,34 +811,37 @@
       return;
     }
     if (!window.apexAds?.showRewarded) { toastSafe("Rewarded ads are unavailable on this device."); return; }
-    const startingBalance = await refreshWallet().catch(() => Number(coins || 0));
+    let startingStatus;
+    try { startingStatus = await refreshRewardStatus(); }
+    catch (error) { toastSafe("Could not verify the daily ad limit. Try again."); return; }
     if (!sessionIsCurrent(userId, activationId)) return;
+    if (Number(startingStatus.ads_used_today) >= 5) { toastSafe("You have used all 5 rewarded ads for today."); return; }
     mission.pending = true;
     window.renderMis();
-    let keepChecking = true;
     try {
       await window.apexAds.showRewarded(userId);
       if (!sessionIsCurrent(userId, activationId)) return;
-      toastSafe("Ad completed. Waiting for Google's signed reward confirmation.");
-      let attempts = 0;
+      toastSafe("Ad completed. Waiting for Google verification.");
       let credited = false;
-      while (attempts < 15 && keepChecking && sessionIsCurrent(userId, activationId)) {
+      for (let attempt = 0; attempt < 15; attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, 4000));
         if (!sessionIsCurrent(userId, activationId)) return;
-        attempts += 1;
         try {
-          const balance = await refreshWallet();
+          const status = await refreshRewardStatus();
           if (!sessionIsCurrent(userId, activationId)) return;
-          if (balance >= startingBalance + 10) { credited = true; break; }
-        } catch { /* Retry until the verification window expires. */ }
+          if (Number(status.ads_used_today) > Number(startingStatus.ads_used_today)) {
+            credited = true;
+            await refreshWallet();
+            break;
+          }
+        } catch (error) { console.warn("Reward verification is still pending", error); }
       }
       if (!sessionIsCurrent(userId, activationId)) return;
-      if (credited) toastSafe("Verified reward received: +10 coins.");
-      else toastSafe("Reward verification is still pending or today's 5-ad limit was reached.");
+      if (credited) toastSafe("Google-verified reward received: +10 coins.");
+      else toastSafe("Reward verification is pending or the daily 5-ad limit was reached.");
     } catch (error) {
       if (sessionIsCurrent(userId, activationId)) toastSafe(error?.message || "Ad was cancelled or unavailable.");
     } finally {
-      keepChecking = false;
       if (sessionIsCurrent(userId, activationId)) {
         mission.pending = false;
         window.renderMis();
@@ -855,6 +861,8 @@
     const button = document.getElementById("cin");
     button.textContent = claimed ? "Come back tomorrow ✓" : currentUser ? "Claim Daily Reward · +" + rewards[Math.max(0, streak - 1)] + " coins" : "Sign in to claim";
     button.disabled = !currentUser || claimed;
+    const usage = document.getElementById("ad-usage");
+    if (usage) usage.textContent = adsUsedToday + "/5 ads used today";
   };;
 
 
