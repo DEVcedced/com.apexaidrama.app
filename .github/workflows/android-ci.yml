@@ -37,6 +37,26 @@ jobs:
       - name: Install Android platform
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Validate public app and AdMob configuration
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const cap = require('./capacitor.config.json');
+          const ads = require('./www/admob-config.json');
+          assert.equal(cap.appId, 'com.apexaidrama.app');
+          assert.equal(ads.appId, 'ca-app-pub-3937670183169515~4645141688');
+          assert.equal(ads.rewarded, 'ca-app-pub-3937670183169515/9090498209');
+          assert.equal(ads.interstitial, 'ca-app-pub-3937670183169515/1302286334');
+          assert.equal(ads.rewardAmount, 10);
+          assert.equal(ads.rewardItem.toLowerCase(), 'coins');
+          assert.equal(ads.dailyRewardedAdLimit, 5);
+          assert.equal(ads.ssvEndpoint, 'https://akdeiicqriohuvpithbl.supabase.co/functions/v1/admob-ssv');
+          NODE
+          if grep -R -n -E 'SUPABASE_SERVICE_ROLE_KEY|sb_secret_' www; then
+            echo "Server-side secret material found in public web assets."
+            exit 1
+          fi
+
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund
 
@@ -57,6 +77,17 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK identity and signature
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.apexaidrama.app'"
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -F 'com.google.android.gms.ads.APPLICATION_ID'
+          "$AAPT" dump resources "$APK" | grep -F 'admob_app_id'
+          "$APKSIGNER" verify --verbose "$APK"
+          sha256sum "$APK"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
