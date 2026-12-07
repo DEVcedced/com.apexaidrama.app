@@ -13,7 +13,8 @@
     "android:debug": "cd android && ./gradlew assembleDebug",
     "check": "node --check src/app-entry.js && node --check www/apex-supabase.js && node --check www/admob.js && node --check scripts/add-admob.js && node --check scripts/configure-auth-deeplink.js && node scripts/check-inline.js",
     "build": "npm run build:vendors && npm run check",
-    "build:vendors": "esbuild src/app-entry.js --bundle --format=iife --outfile=www/app-vendors.js"
+    "build:vendors": "esbuild src/app-entry.js --bundle --format=iife --outfile=www/app-vendors.js",
+    "android:configure": "node scripts/configure-auth-deeplink.js"
   },
   "dependencies": {
     "@capacitor-community/admob": "9.0.0",
