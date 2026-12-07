@@ -27,6 +27,7 @@
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: true,
+      flowType: "pkce",
       storageKey: "apex.auth.v2"
     },
     global: { headers: { "X-Client-Info": `apex-ai-drama/${config.appVersion}` } }
