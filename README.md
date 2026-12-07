@@ -4,7 +4,7 @@ Android app source migration for package `com.apexaidrama.app`.
 
 ## Repository status
 
-This repository is still incomplete. The main UI and backend client files (`www/index.html` and `www/apex-supabase.js`) are in the supplied source archive but have not been committed. Do not build a release APK from this repository yet.
+The `main` branch contains the active web application (`www/index.html`, `www/apex-supabase.js`, and `www/apex-feeds.js`), Capacitor configuration, build scripts, Supabase migrations, and the Android debug-APK workflow. The recovery branches are preserved as historical restore points; do not merge them over `main` without reviewing their diffs. The CI workflow builds a **debug APK** and uploads it as a GitHub Actions artifact. A signed production release has not been built or verified.
 
 ## Coin economy
 
@@ -65,7 +65,7 @@ Supabase Edge Function secret `ADMOB_REWARDED_AD_UNIT_ID` must equal the rewarde
 
 ## Build requirements and validation
 
-Requires Node.js 24+, JDK 21, Android SDK/API 36, and Android Studio. After the missing frontend files are committed:
+Requires Node.js 24+, JDK 21, Android SDK/API 36, and Android Studio. From the repository root:
 
 ```bash
 npm install
@@ -76,4 +76,4 @@ npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
 
-The supplied archive's JS syntax checks and isolated AdMob manifest injection fixture pass. The prior dependency install timed out; the available environment has Node.js 22.16.0 and no Android SDK, so no Gradle build, APK build, or physical-device test has been performed. Replace sample Unsplash posters with licensed production artwork before commercial release.
+The GitHub Actions workflow runs the source checks, generates the Capacitor Android project, configures AdMob and email-confirmation deep links, builds `assembleDebug`, and uploads the APK artifact. A successful workflow run is required before treating the APK as build-verified. Physical-device testing, Play Console signing, and a production release remain separate release gates. Replace sample Unsplash posters with licensed production artwork before commercial release.
