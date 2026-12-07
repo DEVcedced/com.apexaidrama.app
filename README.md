@@ -81,7 +81,7 @@ The project is pinned to Capacitor 9 and AdMob plugin 9.0.0. Supabase JS, HLS.js
 - The supplied database has no ready media records. Real playback becomes available per episode only after its Cloudflare Stream asset is uploaded and linked.
 - Subscription and VIP features have been removed from the active database schema, playback entitlement checks, and visible account UI. Monetization is coins plus rewarded ads only.
 - Child/profile switching is device-local; the main account, wallet, watchlist, unlocks, and progress are server-backed.
-- Email confirmation and password policies should be configured in Supabase Auth before public launch. Use a verified sending domain and production SMTP provider.
+- Email confirmation is handled by Supabase Auth PKCE redirects in the client (`detectSessionInUrl` enabled); the sign-up screen includes a resend-confirmation action. For web deployments, the current HTTPS origin is used as `emailRedirectTo`. Add the exact deployed origin to Supabase Authentication → URL Configuration → Redirect URLs, and set the production Site URL. For Android App Links, set `APEX_CONFIG.authRedirectUrl` to your verified HTTPS App Link URL and configure the matching Android intent filter and `/.well-known/assetlinks.json` association before shipping the native callback flow. Configure a verified sending domain and production SMTP provider; client changes cannot compensate for missing SMTP delivery configuration.
 
 ## Validation performed
 
