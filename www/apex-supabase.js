@@ -273,6 +273,8 @@
     restoreProfiles(user);
     document.getElementById("who").textContent = user.email || "Account";
     document.getElementById("auth").classList.add("off");
+    document.getElementById("aresend").hidden = true;
+    pendingConfirmationEmail = "";
     document.getElementById("ap").value = "";
     await refreshWallet().catch((error) => { console.warn("Wallet unavailable", error); setWallet(0); });
     try { await loadCatalog(); }
