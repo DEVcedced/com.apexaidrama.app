@@ -371,6 +371,10 @@
       setWallet(0);
     }
     if (!isCurrentActivation()) return false;
+    await refreshRewardStatus().catch((error) => {
+      if (isCurrentActivation()) console.warn("Daily reward status unavailable", error);
+    });
+    if (!isCurrentActivation()) return false;
     try {
       await loadCatalog();
     } catch (error) {
@@ -512,11 +516,13 @@
           pendingConfirmationEmail = email;
           errorNode.textContent = "Account created. Check your inbox and spam folder, then confirm your email before signing in.";
           document.getElementById("aresend").hidden = false;
+          toastSafe("Account created. Confirm your email to finish sign-up.");
           return;
         }
         pendingConfirmationEmail = "";
         document.getElementById("aresend").hidden = true;
         await activateUser(data.user);
+        toastSafe("Account created successfully.");
       } else {
         const { data, error } = await sb.auth.signInWithPassword({ email, password });
         if (error) throw error;
@@ -742,6 +748,22 @@
     }
   };
 
+  async function refreshRewardStatus() {
+    if (!currentUser) {
+      streak = 0;
+      claimed = false;
+      if (typeof window.renderDays === "function") window.renderDays();
+      return;
+    }
+    const { data, error } = await sb.rpc("get_daily_checkin_status");
+    if (error) throw error;
+    const status = Array.isArray(data) ? data[0] : data;
+    if (!status) throw new Error("Daily reward status is unavailable.");
+    streak = Math.max(1, Math.min(7, Number(status.streak_day) || 1));
+    claimed = status.claimed_today === true;
+    if (typeof window.renderDays === "function") window.renderDays();
+  }
+
   window.checkin = async function checkin() {
     const userId = currentUser?.id;
     const activationId = authActivationId;
@@ -824,11 +846,16 @@
   window.renderDays = function renderDays() {
     const rewards = [10, 15, 20, 30, 40, 50, 100];
     const container = document.getElementById("days");
-    container.innerHTML = rewards.map((reward, index) => `<div class="day">D${index + 1}<b>+${reward}</b></div>`).join("");
+    const completed = claimed ? streak : Math.max(0, streak - 1);
+    container.innerHTML = rewards.map((reward, index) => {
+      const done = index < completed;
+      const today = !claimed && index === completed;
+      return '<div class="day ' + (done ? "done" : "") + ' ' + (today ? "today" : "") + '"><span>D' + (index + 1) + '</span><b>' + (done ? "✓" : "+" + reward) + '</b></div>';
+    }).join("");
     const button = document.getElementById("cin");
-    button.textContent = claimed ? "Come back tomorrow ✓" : currentUser ? "Claim Today's Reward" : "Sign in to claim";
+    button.textContent = claimed ? "Come back tomorrow ✓" : currentUser ? "Claim Daily Reward · +" + rewards[Math.max(0, streak - 1)] + " coins" : "Sign in to claim";
     button.disabled = !currentUser || claimed;
-  };
+  };;
 
 
   const baseRenderProfile = window.renderProfile;
