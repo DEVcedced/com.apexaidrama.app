@@ -205,6 +205,27 @@
         message.hidden = true;
       }
       let lastProgressSave = 0;
+      let resumePosition = 0;
+      try {
+        const { data: savedProgress, error: progressError } = await sb.from("watch_progress")
+          .select("position_seconds,duration_seconds")
+          .eq("user_id", currentUser.id)
+          .eq("episode_id", episode.id)
+          .maybeSingle();
+        if (!progressError && Number.isFinite(Number(savedProgress?.position_seconds))) {
+          resumePosition = Math.max(0, Number(savedProgress.position_seconds));
+        }
+      } catch (progressError) {
+        console.warn("Could not restore episode position", progressError);
+      }
+      const restorePosition = () => {
+        if (resumePosition > 0 && Number.isFinite(video.duration) && video.duration > resumePosition + 30) {
+          video.currentTime = resumePosition;
+          toastSafe("Resumed from your last position.");
+        }
+        resumePosition = 0;
+      };
+      video.addEventListener("loadedmetadata", restorePosition, { once: true });
       video.onended = () => saveWatchProgress(episode, video.currentTime, video.duration, true);
       video.ontimeupdate = () => {
         const position = Math.floor(video.currentTime);
@@ -713,15 +734,30 @@
     document.getElementById("sh").classList.toggle("on", !!open);
   };
 
-  window.nextShort = function nextShort(direction) {
-    if (lock) return;
-    lock = 1;
-    setTimeout(() => { lock = 0; }, 500);
-    if (!D.length) return;
-    cur = (cur + direction + D.length) % D.length;
-    epn = 1;
-    renderShorts();
-    loadEpisodes(D[cur]).catch((error) => console.warn("Shorts episode list unavailable", error));
+  // Shorts are a separate media format. Never present a full drama episode as a short clip.
+  window.renderShorts = function renderShorts() {
+    const drama = D[cur];
+    const stage = document.getElementById("sbg");
+    if (stage && drama) stage.style.background = bg(drama);
+    const tabs = document.querySelector(".ftabs");
+    const rail = document.querySelector("#feed .rail");
+    const cap = document.getElementById("cap");
+    const label = document.getElementById("sep");
+    const cta = document.getElementById("feed").querySelector(".mb");
+    if (tabs) tabs.hidden = true;
+    if (rail) rail.hidden = true;
+    if (cap) {
+      cap.textContent = "Short drama clips will appear here when published. Full-length episodes are kept in Full Videos.";
+      cap.style.bottom = "165px";
+    }
+    if (label) label.textContent = drama ? drama.t : "Drama library";
+    if (cta) {
+      cta.innerHTML = '<span>Browse Full Dramas</span><span style="color:var(--g2)">Open Library ›</span>';
+      cta.onclick = () => window.go("home");
+    }
+  };
+  window.nextShort = function nextShort() {
+    toastSafe("No short clips are published yet. Browse the full dramas instead.");
   };
 
   window.playp = function playp() {
