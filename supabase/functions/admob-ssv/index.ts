@@ -90,7 +90,7 @@ Deno.serve(async (request: Request) => {
     if (!UUID_RE.test(userId)) return json("Invalid user identifier", 400);
     if (!transactionId || transactionId.length > 200) return json("Invalid transaction identifier", 400);
     if (adUnit !== configuredAdUnit) return json("Unexpected ad unit", 400);
-    if (rewardItem !== "coins" || rewardAmount !== 10) return json("Unexpected reward", 400);
+    if (rewardItem !== "Coins" || rewardAmount !== 10) return json("Unexpected reward", 400);
     const coinReward = customData === "apex-ai-drama:rewarded-coins:v1";
     const episodeUnlockMatch = customData.match(/^apex-ai-drama:episode-unlock:v1:([A-Za-z0-9_-]{1,120})$/);
     if (!coinReward && !episodeUnlockMatch) return json("Unexpected reward placement", 400);
