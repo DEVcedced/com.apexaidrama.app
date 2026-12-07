@@ -255,8 +255,11 @@
       };
       video.addEventListener("loadedmetadata", restorePosition, { once: true });
       if (video.readyState >= 1) restorePosition();
-      video.onended = () => saveWatchProgress(episode, video.currentTime, video.duration, true);
+      video.onended = () => {
+        if (requestId === playbackRequestId) saveWatchProgress(episode, video.currentTime, video.duration, true);
+      };
       video.ontimeupdate = () => {
+        if (requestId !== playbackRequestId) return;
         const position = Math.floor(video.currentTime);
         if (position - lastProgressSave >= 15) {
           lastProgressSave = position;
@@ -328,8 +331,12 @@
   async function activateUser(user) {
     const activationId = ++authActivationId;
     const isCurrentActivation = () => activationId === authActivationId && currentUser?.id === user.id;
+    if (typeof window.apexShorts?.stop === "function") window.apexShorts.stop();
     currentUser = user;
     me = user.id;
+    streak = 0;
+    claimed = false;
+    if (Array.isArray(M)) M.forEach((mission) => { mission.pending = false; });
     episodeLoadRequestId += 1;
     playbackRequestId += 1;
     currentEpisodes = [];
@@ -519,11 +526,13 @@
     currentEpisodes = [];
     unlockedEpisodeIds = new Set();
     watchHistory = [];
+    if (typeof window.apexShorts?.stop === "function") window.apexShorts.stop();
     currentUser = null;
     me = null;
     mylist.clear();
     streak = 0;
     claimed = false;
+    if (Array.isArray(M)) M.forEach((mission) => { mission.pending = false; });
     P.splice(0, P.length, ["Guest", "👤", "#1a1a22"]);
     pr = 0;
     document.getElementById("who").textContent = "Guest";
@@ -543,11 +552,13 @@
     unlockedEpisodeIds = new Set();
     watchHistory = [];
     const signOutRequest = sb.auth.signOut();
+    if (typeof window.apexShorts?.stop === "function") window.apexShorts.stop();
     currentUser = null;
     me = null;
     mylist.clear();
     streak = 0;
     claimed = false;
+    if (Array.isArray(M)) M.forEach((mission) => { mission.pending = false; });
     setWallet(0);
     window.stop();
     if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
@@ -906,11 +917,13 @@
       currentEpisodes = [];
       unlockedEpisodeIds = new Set();
       watchHistory = [];
+      if (typeof window.apexShorts?.stop === "function") window.apexShorts.stop();
       currentUser = null;
       me = null;
       mylist.clear();
       streak = 0;
       claimed = false;
+      if (Array.isArray(M)) M.forEach((mission) => { mission.pending = false; });
       setWallet(0);
       window.stop();
       if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
