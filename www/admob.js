@@ -102,7 +102,7 @@
         ssv: { userId, customData }
       });
       const reward = await AdMob.showRewardVideoAd();
-      if (!reward || reward.type !== "coins" || Number(reward.amount) !== 10) {
+      if (!reward || String(reward.type).toLowerCase() !== String(config.rewardItem || "Coins").toLowerCase() || Number(reward.amount) !== 10) {
         throw new Error("The ad did not return the expected reward.");
       }
       // Do not credit here. Production coin credit is performed only by the
