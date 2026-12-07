@@ -337,6 +337,7 @@
     streak = 0;
     claimed = false;
     if (Array.isArray(M)) M.forEach((mission) => { mission.pending = false; });
+    if (typeof window.renderDays === "function") window.renderDays();
     episodeLoadRequestId += 1;
     playbackRequestId += 1;
     currentEpisodes = [];
@@ -533,6 +534,7 @@
     streak = 0;
     claimed = false;
     if (Array.isArray(M)) M.forEach((mission) => { mission.pending = false; });
+    if (typeof window.renderDays === "function") window.renderDays();
     P.splice(0, P.length, ["Guest", "👤", "#1a1a22"]);
     pr = 0;
     document.getElementById("who").textContent = "Guest";
@@ -559,6 +561,7 @@
     streak = 0;
     claimed = false;
     if (Array.isArray(M)) M.forEach((mission) => { mission.pending = false; });
+    if (typeof window.renderDays === "function") window.renderDays();
     setWallet(0);
     window.stop();
     if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
@@ -799,7 +802,9 @@
     const rewards = [10, 15, 20, 30, 40, 50, 100];
     const container = document.getElementById("days");
     container.innerHTML = rewards.map((reward, index) => `<div class="day">D${index + 1}<b>+${reward}</b></div>`).join("");
-    document.getElementById("cin").textContent = currentUser ? "Claim Today's Reward" : "Sign in to claim";
+    const button = document.getElementById("cin");
+    button.textContent = claimed ? "Come back tomorrow ✓" : currentUser ? "Claim Today's Reward" : "Sign in to claim";
+    button.disabled = !currentUser || claimed;
   };
 
 
@@ -924,6 +929,7 @@
       streak = 0;
       claimed = false;
       if (Array.isArray(M)) M.forEach((mission) => { mission.pending = false; });
+      if (typeof window.renderDays === "function") window.renderDays();
       setWallet(0);
       window.stop();
       if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
