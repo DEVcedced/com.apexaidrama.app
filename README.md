@@ -1,30 +1,73 @@
-# Apex AI Drama — Full-Stack Android, AdMob, Firebase, Supabase, Cloudflare & Telegram Kit
+# APEX AI DRAMA
 
-Ready to push to **GitHub**, hand off to **ChatGPT**, or open in **Android Studio**.
+Production-hardened Capacitor 9 Android app with Supabase Auth, a server-authoritative coin wallet, AdMob Server-Side Verification, and Cloudflare Stream playback.
 
-## Project Structure
-- `app/src/main/assets/index.html` — Full Apex AI Drama vertical streaming UI + `AndroidAdMob` JS bridge
-- `app/src/main/java/com/apex/aidrama/MainActivity.kt` — Kotlin WebView + Google AdMob Interstitial & Rewarded bridge
-- `firebase/firebase-config.example.js` — Firebase Auth & Analytics template
-- `supabase/schema.sql` — PostgreSQL tables for profiles, dramas, episodes, and reports
-- `cloudflare-worker/worker.js` & `wrangler.toml` — Cloudflare Worker + R2 video CDN + Telegram report webhook
-- `.github/workflows/android-apk.yml` — GitHub Actions workflow to build the `.apk` automatically
-- `.env.example` — All required environment keys (Firebase, Supabase, Cloudflare, Telegram, AdMob)
+## Active project
 
-## Quick Setup
-1. **Supabase**: Run `supabase/schema.sql` in your Supabase SQL Editor.
-2. **Cloudflare**: Deploy `cloudflare-worker/worker.js` with `wrangler deploy` and set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` as Worker secrets.
-3. **Firebase**: Add your `google-services.json` to `app/` and fill in `firebase/firebase-config.example.js`.
-4. **AdMob & APK**: Replace the test AdMob IDs in `AndroidManifest.xml` and `MainActivity.kt`, then build in Android Studio or via GitHub Actions.
+- App ID: `com.apexaidrama.app`
+- Capacitor: 9
+- Supabase project: `akdeiicqriohuvpithbl`
+- Active app: `www/`
+- Supabase Edge Functions: `supabase/functions/`
 
-## Push to Your GitHub Repo
-Run these commands inside the extracted `apex-ai-drama-android` folder (or run `bash PUSH_TO_GITHUB.sh`):
+## Monetization rules
+
+- First 3 episodes per drama are free.
+- Each later episode costs 40 coins.
+- A completed and Google-verified rewarded ad grants 10 coins.
+- Maximum 5 rewarded ads per UTC day, shared by coin rewards and ad-based episode unlocks.
+- Paid episodes can be unlocked with a rewarded ad without spending coins.
+- No VIP, subscriptions, or subscription billing.
+
+Ad reward claims are credited only after the signed Google SSV callback. Client-side ad completion never mutates wallet balances or episode unlocks.
+
+## Repository contents
+
+- `www/index.html`, `www/apex-supabase.js`: application UI and Supabase integration.
+- `www/admob.js`, `www/admob-config.json`: AdMob client integration and public ad configuration.
+- `src/app-entry.js`: bundled vendor entry for Supabase, HLS.js, and Capacitor AdMob.
+- `database-secure-rewards.sql`, `database-coin-only-economy.sql`: applied database changes.
+- `supabase/functions/admob-ssv/`: Google SSV verification and reward processing.
+- `supabase/functions/stream-playback/`: authenticated Cloudflare Stream playback authorization.
+- `source-originals/`: archived original source files; do not use the legacy reward SQL files.
+
+## Build
+
+Requirements: Node.js 24+, JDK 21, Android SDK/API 36, and Android Studio.
+
 ```bash
-git init
-git branch -M main
-git add .
-git commit -m "Initial Apex AI Drama setup"
-git remote add origin https://github.com/DEVcedrick-project/Apex-AI-Drama.git
-git push -u origin main
+npm install
+npm run build
+npx cap add android
+npm run admob
+npx cap sync android
+cd android && ./gradlew assembleDebug
 ```
-Once pushed, GitHub Actions (`.github/workflows/android-apk.yml`) will automatically build your debug `.apk`.
+
+The generated APK is at `android/app/build/outputs/apk/debug/app-debug.apk`. The generated `android/` directory is intentionally gitignored; Capacitor recreates it during setup.
+
+## AdMob configuration
+
+The current public ad configuration contains the supplied live unit IDs:
+
+- Banner: `ca-app-pub-3937670183169515/3928449672`
+- Interstitial: `ca-app-pub-3937670183169515/1302286334`
+- Rewarded: `ca-app-pub-3937670183169515/9090498209`
+
+Set the Supabase Edge Function secret `ADMOB_REWARDED_AD_UNIT_ID` to the exact rewarded unit ID. The AdMob rewarded unit's SSV callback URL must be:
+
+`https://akdeiicqriohuvpithbl.supabase.co/functions/v1/admob-ssv`
+
+Keep SSV `userId` and `customData` enabled. Do not credit rewards from the client callback. Configure Google UMP consent messaging for applicable regions before public release.
+
+## Secrets and security
+
+The browser app contains only the Supabase URL and publishable key. Never commit Supabase service-role keys, Cloudflare API tokens, signing secrets, private keystores, or production credentials. Configure Edge Function secrets in Supabase Dashboard → Edge Functions → Secrets. The example environment file contains variable names only.
+
+## Media dependency
+
+The database has 116 published episodes but no ready `episode_media` records. Upload licensed episode videos to Cloudflare Stream and create matching ready media records before expecting playback. Replace catalog poster assets with artwork you have rights to use before commercial release.
+
+## Validation status
+
+The source bundle includes JavaScript and TypeScript validation work documented in the original handoff. APK compilation and device testing still need to be run in an Android build environment with Node 24, JDK 21, and Android API 36 installed.
