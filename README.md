@@ -1,39 +1,37 @@
 # APEX AI DRAMA
 
-Production-hardened Capacitor 9 Android app with Supabase Auth, a server-authoritative coin wallet, AdMob Server-Side Verification, and Cloudflare Stream playback.
+Android app source migration for package `com.apexaidrama.app`.
 
-## Active project
+## Repository status
 
-- App ID: `com.apexaidrama.app`
-- Capacitor: 9
-- Supabase project: `akdeiicqriohuvpithbl`
-- Active app: `www/`
-- Supabase Edge Functions: `supabase/functions/`
+This repository is being populated from the supplied `APEX_AI_DRAMA_COMPLETE.zip` source bundle. The initial migration commits currently include:
 
-## Monetization rules
+- Capacitor 9 app configuration and npm dependency manifest.
+- Supabase public project configuration and AdMob public unit configuration.
+- AdMob Android manifest setup and inline-JavaScript validation scripts.
+- Supabase Edge Function sources for AdMob SSV verification and Cloudflare Stream playback.
+- Build instructions and environment variable names.
+
+**The app is not yet buildable from this repository.** The main UI and client source files (`www/index.html`, `www/apex-supabase.js`, `www/admob.js`), SQL migrations, and original source archive have not yet been committed. The package build scripts reference those missing files. Do not run a release build from this incomplete repository.
+
+## Coin economy
+
+Target configuration from the supplied project:
 
 - First 3 episodes per drama are free.
-- Each later episode costs 40 coins.
-- A completed and Google-verified rewarded ad grants 10 coins.
+- Later episodes cost 40 coins.
+- Google-verified rewarded ad grants 10 coins.
 - Maximum 5 rewarded ads per UTC day, shared by coin rewards and ad-based episode unlocks.
-- Paid episodes can be unlocked with a rewarded ad without spending coins.
-- No VIP, subscriptions, or subscription billing.
+- Paid episodes may be unlocked with a rewarded ad without spending coins.
+- No VIP, subscription, or subscription billing system.
 
-Ad reward claims are credited only after the signed Google SSV callback. Client-side ad completion never mutates wallet balances or episode unlocks.
+The AdMob SSV function verifies Google's ECDSA signature and checks the configured rewarded unit, reward item/amount, callback timestamp, user ID, transaction ID, and placement metadata before calling the service-role-only reward RPC. The browser callback must never directly credit coins.
 
-## Repository contents
+## Android build requirements
 
-- `www/index.html`, `www/apex-supabase.js`: application UI and Supabase integration.
-- `www/admob.js`, `www/admob-config.json`: AdMob client integration and public ad configuration.
-- `src/app-entry.js`: bundled vendor entry for Supabase, HLS.js, and Capacitor AdMob.
-- `database-secure-rewards.sql`, `database-coin-only-economy.sql`: applied database changes.
-- `supabase/functions/admob-ssv/`: Google SSV verification and reward processing.
-- `supabase/functions/stream-playback/`: authenticated Cloudflare Stream playback authorization.
-- `source-originals/`: archived original source files; do not use the legacy reward SQL files.
+Node.js 24+, JDK 21, Android SDK/API 36, and Android Studio.
 
-## Build
-
-Requirements: Node.js 24+, JDK 21, Android SDK/API 36, and Android Studio.
+Once all source files are committed:
 
 ```bash
 npm install
@@ -44,30 +42,37 @@ npx cap sync android
 cd android && ./gradlew assembleDebug
 ```
 
-The generated APK is at `android/app/build/outputs/apk/debug/app-debug.apk`. The generated `android/` directory is intentionally gitignored; Capacitor recreates it during setup.
+The generated debug APK should be at `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-## AdMob configuration
+## AdMob
 
-The current public ad configuration contains the supplied live unit IDs:
+The public configuration uses the supplied ad unit IDs:
 
+- App ID: `ca-app-pub-3937670183169515~4645141688`
 - Banner: `ca-app-pub-3937670183169515/3928449672`
 - Interstitial: `ca-app-pub-3937670183169515/1302286334`
 - Rewarded: `ca-app-pub-3937670183169515/9090498209`
 
-Set the Supabase Edge Function secret `ADMOB_REWARDED_AD_UNIT_ID` to the exact rewarded unit ID. The AdMob rewarded unit's SSV callback URL must be:
+Set the Supabase Edge Function secret `ADMOB_REWARDED_AD_UNIT_ID` to the rewarded unit ID. AdMob's rewarded SSV callback URL is:
 
 `https://akdeiicqriohuvpithbl.supabase.co/functions/v1/admob-ssv`
 
-Keep SSV `userId` and `customData` enabled. Do not credit rewards from the client callback. Configure Google UMP consent messaging for applicable regions before public release.
+## Supabase and Cloudflare secrets
 
-## Secrets and security
+Configure secrets in Supabase Dashboard → Edge Functions → Secrets:
 
-The browser app contains only the Supabase URL and publishable key. Never commit Supabase service-role keys, Cloudflare API tokens, signing secrets, private keystores, or production credentials. Configure Edge Function secrets in Supabase Dashboard → Edge Functions → Secrets. The example environment file contains variable names only.
+- `ADMOB_REWARDED_AD_UNIT_ID`
+- `SUPABASE_SERVICE_ROLE_KEY` (Supabase normally supplies this to Edge Functions)
+- `CF_STREAM_ACCOUNT_ID`
+- `CF_STREAM_API_TOKEN`
+- `APEX_WEB_ORIGIN` (only when a web origin is deployed)
+
+Never commit service-role keys, Cloudflare API tokens, private signing keys, keystores, or production credentials. The public Supabase publishable key in `www/apex-config.js` is intended for client use and must be protected by database RLS and server-side authorization.
 
 ## Media dependency
 
-The database has 116 published episodes but no ready `episode_media` records. Upload licensed episode videos to Cloudflare Stream and create matching ready media records before expecting playback. Replace catalog poster assets with artwork you have rights to use before commercial release.
+The source handoff reports 116 published episodes and no ready `episode_media` records. Playback requires uploading licensed videos to Cloudflare Stream and creating matching ready media records. Replace poster artwork with assets you have rights to use before commercial release.
 
-## Validation status
+## Build validation
 
-The source bundle includes JavaScript and TypeScript validation work documented in the original handoff. APK compilation and device testing still need to be run in an Android build environment with Node 24, JDK 21, and Android API 36 installed.
+A local dependency install was attempted in the available environment but did not complete before timeout. The environment has Node.js 22.16.0, below the declared Node.js 24 minimum. No APK build or device test has been performed here.
