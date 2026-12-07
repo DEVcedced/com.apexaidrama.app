@@ -41,6 +41,7 @@
   let catalog = [];
   let currentEpisodes = [];
   let playbackRequestId = 0;
+  let playbackMetadataHandler = null;
   let episodeLoadRequestId = 0;
   let authActivationId = 0;
   let unlockedEpisodeIds = new Set();
@@ -174,6 +175,10 @@
     const video = document.getElementById("episode-video");
     const message = document.getElementById("video-message");
     if (!video || !message) return;
+    if (playbackMetadataHandler) {
+      video.removeEventListener("loadedmetadata", playbackMetadataHandler);
+      playbackMetadataHandler = null;
+    }
     video.pause();
     video.onended = null;
     video.ontimeupdate = null;
@@ -245,6 +250,10 @@
       }
       if (requestId !== playbackRequestId) return;
       const restorePosition = () => {
+        if (playbackMetadataHandler) {
+          video.removeEventListener("loadedmetadata", playbackMetadataHandler);
+          playbackMetadataHandler = null;
+        }
         if (requestId !== playbackRequestId) return;
         const target = startSeconds > 0 ? startSeconds : resumePosition;
         if (target > 0 && Number.isFinite(video.duration) && video.duration > target + 1) {
@@ -253,7 +262,8 @@
         }
         resumePosition = 0;
       };
-      video.addEventListener("loadedmetadata", restorePosition, { once: true });
+      playbackMetadataHandler = restorePosition;
+      video.addEventListener("loadedmetadata", playbackMetadataHandler, { once: true });
       if (video.readyState >= 1) restorePosition();
       video.onended = () => {
         if (requestId === playbackRequestId) saveWatchProgress(episode, video.currentTime, video.duration, true);
