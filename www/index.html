@@ -279,11 +279,7 @@ function go(t){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
 function watch(i){cur=i;epn=1;renderWatch();go("watch")}
 // SHORTS
-function renderShorts(){const d=D[cur];$("#sbg").style.background=bg(d);$("#cap").textContent=d.cap;$("#sep").textContent=`EP. ${epn} / ${d.e}  •  ${d.t}`;$("#lk").classList.toggle("liked",!!likes[cur]);$("#bk").style.opacity=saved[cur]?1:.8;$("#bk b").style.color=saved[cur]?"var(--g2)":""}
-$("#lk").onclick=()=>{likes[cur]=!likes[cur];renderShorts()};
-$("#bk").onclick=()=>{saved[cur]=!saved[cur];toast(saved[cur]?"Saved":"Removed");renderShorts()};
-$("#tf").onclick=()=>{$("#tf").className="on";$("#tfy").className="";toast("Following: 3 new episodes")};
-$("#tfy").onclick=()=>{$("#tfy").className="on";$("#tf").className=""};
+function renderShorts(){const d=D[cur];$("#sbg").style.background=bg(d);$("#cap").textContent=d.cap;$("#sep").textContent=`EP. ${epn} / ${d.e}  •  ${d.t}`;}
 let ty;$("#feed").addEventListener("touchstart",e=>ty=e.touches[0].clientY);
 $("#feed").addEventListener("touchend",e=>{const dy=e.changedTouches[0].clientY-ty;if(Math.abs(dy)>60)nextShort(dy<0?1:-1)});
 $("#feed").addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>30)nextShort(e.deltaY>0?1:-1)},{passive:true});
@@ -299,7 +295,6 @@ function playp(){play?stop():start()}
 function start(){play=true;$("#pp").textContent="❚❚";$("#cp").style.opacity=0;$("#pbg").classList.add("play");tmr=setInterval(()=>{prog+=.6*parseFloat(speeds[spi]);if(prog>=100){prog=0;if(epn<10)epn++;else stop();renderWatch()}$("#pb").style.width=prog+"%"},100)}
 function stop(){play=false;clearInterval(tmr);$("#pp").textContent="▶";$("#cp").style.opacity=1;$("#pbg").classList.remove("play")}
 function speed(){spi=(spi+1)%speeds.length;$("#spd").textContent=speeds[spi];if(play){clearInterval(tmr);play=false;start()}}
-function aspect(){ratio=1-ratio;$("#pl").className="player "+(ratio?"r916":"r169");$("#ar").textContent=ratio?"9:16":"16:9"}
 // REWARDS
 let streak=0,claimed=false;
 function renderDays(){const r=[10,15,20,30,40,50,100];$("#days").innerHTML=r.map((v,i)=>`<div class="day ${i<streak?"done":""} ${i==streak?"today":""}">D${i+1}<b>${i<streak?"✓":"+"+v}</b></div>`).join("");$("#cin").textContent=claimed?"Come back tomorrow ✓":"Claim Today's Reward";$("#cin").style.opacity=claimed?.5:1}
