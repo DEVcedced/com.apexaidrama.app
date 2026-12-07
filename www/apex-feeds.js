@@ -21,7 +21,9 @@
   let fullEpisodes = [];
   let clipIndex = 0;
   let clipRequest = 0;
+  let feedLoadRequest = 0;
   let clipHls = null;
+  let clipMetadataHandler = null;
 
   const safeImage = (value) => {
     try {
@@ -33,6 +35,11 @@
   const stopClip = () => {
     clipRequest += 1;
     if (shortVideo) {
+      if (clipMetadataHandler) {
+        shortVideo.removeEventListener("loadedmetadata", clipMetadataHandler);
+        clipMetadataHandler = null;
+      }
+      shortVideo.ontimeupdate = null;
       shortVideo.pause();
       if (clipHls) { clipHls.destroy(); clipHls = null; }
       shortVideo.removeAttribute("src");
@@ -132,6 +139,10 @@
       const begin = () => {
         if (request !== clipRequest || clipStarted) return;
         clipStarted = true;
+        if (clipMetadataHandler) {
+          shortVideo.removeEventListener("loadedmetadata", clipMetadataHandler);
+          clipMetadataHandler = null;
+        }
         const start = Math.max(0, Number(clip.start_seconds) || 0);
         const end = Math.max(start, Number(clip.end_seconds) || start);
         try { shortVideo.currentTime = start; } catch { /* Browser will seek when media becomes seekable. */ }
@@ -152,7 +163,8 @@
           }
         };
       };
-      shortVideo.addEventListener("loadedmetadata", begin, { once: true });
+      clipMetadataHandler = begin;
+      shortVideo.addEventListener("loadedmetadata", clipMetadataHandler, { once: true });
       if (window.Hls?.isSupported()) {
         clipHls = new window.Hls({ enableWorker: true, lowLatencyMode: false });
         clipHls.loadSource(data.playback_url);
@@ -211,6 +223,7 @@
   window.apexShorts = { stop: stopClip };
 
   async function loadFeeds() {
+    const request = ++feedLoadRequest;
     try {
       const [fullResult, clipResult] = await Promise.all([
         publicFeed.from("full_video_feed").select("*").order("created_at", { ascending: false }).limit(100),
@@ -218,6 +231,7 @@
           .select("id,episode_id,title,description,thumbnail_url,start_seconds,end_seconds,created_at")
           .eq("is_published", true).order("created_at", { ascending: false }).limit(100)
       ]);
+      if (request !== feedLoadRequest) return false;
       if (fullResult.error) throw fullResult.error;
       if (clipResult.error) throw clipResult.error;
       fullEpisodes = fullResult.data || [];
@@ -228,24 +242,30 @@
           .select("id,drama_id,episode_number,title,coin_cost,is_free,duration_seconds,drama:dramas!inner(id,title,genre,poster_url,backdrop_url)")
           .in("id", ids).eq("is_published", true);
         if (error) throw error;
+        if (request !== feedLoadRequest) return false;
         const byId = new Map((episodes || []).map((e) => [e.id, e]));
         clips = clipRows.map((clip) => {
           const episode = byId.get(clip.episode_id);
           return episode ? { ...clip, episode, drama: episode.drama } : null;
         }).filter(Boolean);
       } else clips = [];
+      if (request !== feedLoadRequest) return false;
       renderFullVideos();
       renderShorts();
+      return true;
     } catch (error) {
+      if (request !== feedLoadRequest) return false;
       console.error("Video feeds unavailable", error);
       if (fullList) fullList.innerHTML = '<div class="meta">Could not load the full video feed. Check your connection.</div>';
       if (shortMessage) {
         shortMessage.hidden = false;
         shortMessage.textContent = "Could not load Shorts. Check your connection.";
       }
+      return false;
     }
   }
 
+  window.refreshVideoFeeds = loadFeeds;
   document.getElementById("full-q")?.addEventListener("input", renderFullVideos);
   shortVideo?.addEventListener("click", window.toggleShortPlayback);
   if (api?.supabase && publicFeed) void loadFeeds();
