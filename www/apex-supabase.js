@@ -595,7 +595,10 @@
   window.pick = async function pick(number, startSeconds = 0) {
     const episode = currentEpisodes.find((item) => item.episode_number === number);
     if (!episode) return;
-    if (!currentUser) {
+    const userId = currentUser?.id;
+    const activationId = authActivationId;
+    const sessionStillCurrent = () => Boolean(userId && currentUser?.id === userId && activationId === authActivationId);
+    if (!userId) {
       toastSafe("Sign in to unlock episodes.");
       document.getElementById("auth").classList.remove("off");
       return;
@@ -607,13 +610,15 @@
       if (useAd) {
         if (!window.apexAds?.showRewarded) { toastSafe("Rewarded ads are unavailable on this device."); return; }
         try {
-          await window.apexAds.showRewarded(currentUser.id, { episodeId: episode.id });
+          await window.apexAds.showRewarded(userId, { episodeId: episode.id });
+          if (!sessionStillCurrent()) return;
           toastSafe("Ad completed. Waiting for Google verification to unlock this episode.");
           let verified = false;
           for (let attempt = 0; attempt < 12; attempt += 1) {
             await new Promise((resolve) => setTimeout(resolve, 5000));
             const { data, error } = await sb.from("episode_unlocks")
-              .select("episode_id").eq("user_id", currentUser.id).eq("episode_id", episode.id).maybeSingle();
+              .select("episode_id").eq("user_id", userId).eq("episode_id", episode.id).maybeSingle();
+            if (!sessionStillCurrent()) return;
             if (error) throw error;
             if (data) { verified = true; break; }
           }
@@ -621,6 +626,7 @@
             toastSafe("Ad verification is pending or today's ad limit was reached. Try again later.");
             return;
           }
+          if (!sessionStillCurrent()) return;
           unlockedEpisodeIds.add(episode.id);
           toastSafe("Episode unlocked FREE with a verified ad.");
         } catch (error) {
@@ -630,9 +636,11 @@
       } else {
         try {
           const { data, error } = await sb.rpc("unlock_episode", { p_episode_id: episode.id });
+          if (!sessionStillCurrent()) return;
           if (error) throw error;
           const result = Array.isArray(data) ? data[0] : data;
           if (!result?.unlocked) throw new Error("Episode could not be unlocked.");
+          if (!sessionStillCurrent()) return;
           unlockedEpisodeIds.add(episode.id);
           setWallet(result.wallet_balance);
           toastSafe(result.already_unlocked ? "Episode already unlocked." : `Episode unlocked · ${result.coins_charged} coins`);
@@ -643,13 +651,14 @@
         }
       }
     }
+    if (!sessionStillCurrent()) return;
     epn = number;
     prog = 0;
     renderEpisodeGrid("#eg");
     renderEpisodeGrid("#sg");
     document.getElementById("wep").textContent = `EP ${number}/${D[cur].e}`;
     await loadPlayback(episode, Math.max(0, Number(startSeconds) || 0));
-    window.sheet(0);
+    if (sessionStillCurrent()) window.sheet(0);
   };
 
   window.toggleList = async function toggleList() {
