@@ -142,6 +142,7 @@ nav .mid.on{color:#1a1405}
 .full-info small{display:block;color:var(--mu);font-size:11px;margin-top:5px}
 .full-watch{border:1px solid var(--g);background:rgba(212,175,55,.12);color:var(--g2);border-radius:18px;padding:7px 10px;font-size:11px;white-space:nowrap}
 .feed-empty{position:absolute;z-index:7;left:22px;right:22px;top:48%;transform:translateY(-50%);text-align:center;color:#fff;background:rgba(10,10,14,.76);border:1px solid var(--bd);border-radius:16px;padding:20px;line-height:1.5}
+ .apex-watermark{position:absolute;top:calc(62px + env(safe-area-inset-top,0px));right:14px;z-index:8;display:flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid rgba(212,175,55,.48);border-radius:8px;background:rgba(0,0,0,.38);color:rgba(255,255,255,.82);font:700 9px/1 Inter,system-ui,sans-serif;letter-spacing:1.2px;text-shadow:0 1px 5px #000;pointer-events:none;user-select:none}.apex-watermark .mark{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--g2),var(--g));color:#1a1405;font:900 11px Cinzel,serif;text-shadow:none}
 </style>
 </head>
 <body>
@@ -178,7 +179,7 @@ nav .mid.on{color:#1a1405}
 <!-- SHORTS -->
 <section class="scr" id="shorts" style="inset:0;overflow:hidden;padding:0">
  <div class="feed" id="feed">
-  <div class="stage"><div class="bgimg" id="sbg"></div><video id="short-video" playsinline webkit-playsinline preload="metadata" hidden></video></div><div id="short-message" class="feed-empty">Loading published short clips…</div>
+  <div class="stage"><div class="bgimg" id="sbg"></div><video id="short-video" playsinline webkit-playsinline preload="metadata" hidden></video><div class="apex-watermark" aria-label="APEX AI DRAMA"><span class="mark">A</span> APEX AI DRAMA</div></div><div id="short-message" class="feed-empty">Loading published short clips…</div>
   <div class="ftabs"><span class="on" id="tfy">For You</span></div>
   <div class="cap" id="cap"></div>
   <div class="schip" id="sch"></div>
@@ -192,7 +193,7 @@ nav .mid.on{color:#1a1405}
 
 <!-- WATCH -->
 <section class="scr" id="watch" style="inset:0;overflow:hidden;padding:0">
- <div class="player" id="pl" style="position:absolute;inset:0;margin:0;border:0;border-radius:0;width:100%;max-height:none;aspect-ratio:auto"><div class="pbg" id="pbg"></div><video id="episode-video" playsinline controls preload="metadata" hidden></video><div id="video-message" class="video-message">Select an episode to load video.</div><div class="vig"></div><div class="cpl" id="cp" hidden>▶</div></div>
+ <div class="player" id="pl" style="position:absolute;inset:0;margin:0;border:0;border-radius:0;width:100%;max-height:none;aspect-ratio:auto"><div class="pbg" id="pbg"></div><video id="episode-video" playsinline controls preload="metadata" hidden></video><div class="apex-watermark" aria-label="APEX AI DRAMA"><span class="mark">A</span> APEX AI DRAMA</div><div id="video-message" class="video-message">Select an episode to load video.</div><div class="vig"></div><div class="cpl" id="cp" hidden>▶</div></div>
  <div class="wtop"><button class="cb" onclick="go('home')">‹</button><div class="brand hd gold" id="wt" style="font-size:14px"></div></div>
  <button class="epb" onclick="sheet(1)">☰ Eps</button>
  <div class="ctl2"><button class="cb" id="pp" onclick="playp()">▶</button><div class="bar"><i id="pb"></i></div><span style="font-size:11px" id="wep"></span><button class="cb sp" id="spd" onclick="speed()">1.0x</button></div>
@@ -267,7 +268,7 @@ function renderHome(){
 }
 $("#q").oninput=renderHome;
 function toggleList(){mylist.has(0)?mylist.delete(0):mylist.add(0);toast(mylist.has(0)?"Added to My List":"Removed");renderHome();renderProfile()}
-function go(t){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));sheet(0);$("#psh").classList.remove("on");$("nav").style.display=t=="watch"?"none":"";$("#app").classList.toggle("fs",t=="watch");if(t!="watch")stop();if(t!="shorts")window.apexShorts?.stop();if(t=="full-videos")window.renderFullVideos?.()}
+function go(t){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));sheet(0);$("#psh").classList.remove("on");$("nav").style.display=(t==="watch"||t==="shorts")?"none":"";$("#app").classList.toggle("fs",t=="watch");if(t!="watch")stop();if(t!="shorts")window.apexShorts?.stop();if(t=="full-videos")window.renderFullVideos?.()}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
 function watch(i){cur=i;epn=1;renderWatch();go("watch")}
 // SHORTS
