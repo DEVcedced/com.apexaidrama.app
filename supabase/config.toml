@@ -1,0 +1,5 @@
+[functions.admob-ssv]
+verify_jwt = false
+
+[functions.stream-playback]
+verify_jwt = true

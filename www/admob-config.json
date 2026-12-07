@@ -1,0 +1,11 @@
+{
+  "testing": false,
+  "appId": "ca-app-pub-3937670183169515~4645141688",
+  "banner": "ca-app-pub-3937670183169515/3928449672",
+  "interstitial": "ca-app-pub-3937670183169515/1302286334",
+  "rewarded": "ca-app-pub-3937670183169515/9090498209",
+  "rewardAmount": 10,
+  "rewardItem": "Coins",
+  "dailyRewardedAdLimit": 5,
+  "ssvEndpoint": "https://akdeiicqriohuvpithbl.supabase.co/functions/v1/admob-ssv"
+}
