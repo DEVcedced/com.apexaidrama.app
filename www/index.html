@@ -281,7 +281,7 @@ function stop(){play=false;clearInterval(tmr);$("#pp").textContent="▶";$("#cp"
 function speed(){spi=(spi+1)%speeds.length;$("#spd").textContent=speeds[spi];if(play){clearInterval(tmr);play=false;start()}}
 function aspect(){ratio=1-ratio;$("#pl").className="player "+(ratio?"r916":"r169");$("#ar").textContent=ratio?"9:16":"16:9"}
 // REWARDS
-let streak=3,claimed=false;
+let streak=0,claimed=false;
 function renderDays(){const r=[10,15,20,30,40,50,100];$("#days").innerHTML=r.map((v,i)=>`<div class="day ${i<streak?"done":""} ${i==streak?"today":""}">D${i+1}<b>${i<streak?"✓":"+"+v}</b></div>`).join("");$("#cin").textContent=claimed?"Come back tomorrow ✓":"Claim Today's Reward";$("#cin").style.opacity=claimed?.5:1}
 function checkin(){toast("Sign in to claim your server-verified daily reward.")}
 const M=[{n:"Watch a rewarded ad",s:"Earn 10 coins after Google verification · Up to 5 ads daily",r:10,d:0}];
