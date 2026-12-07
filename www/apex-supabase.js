@@ -227,6 +227,7 @@
         resumePosition = 0;
       };
       video.addEventListener("loadedmetadata", restorePosition, { once: true });
+      if (video.readyState >= 1) restorePosition();
       video.onended = () => saveWatchProgress(episode, video.currentTime, video.duration, true);
       video.ontimeupdate = () => {
         const position = Math.floor(video.currentTime);
