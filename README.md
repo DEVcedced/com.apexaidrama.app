@@ -32,12 +32,17 @@ The deployed AdMob SSV function is version 6. It verifies Google's ECDSA signatu
 
 The production project already has its database migrations recorded. Relevant applied versions include:
 
+- `20261206130317_user_library`
+- `20261206130723_drama_catalog_and_episodes`
 - `20261207020655_secure_rewards_and_daily_checkin`
 - `20261207022310_coin_only_economy_and_ad_episode_unlocks`
 - `20261207022637_episode_free_window_cross_season_fix`
 - `20261207022838_remove_vip_unlock_api_contract`
 - `20261207023003_harden_ad_episode_unlock_idempotency`
 - `20261207024158_harden_reward_transaction_idempotency`
+- `20261207050738_add_watchlist_and_progress_unique_keys`
+
+The latest migration adds unique indexes on `watch_progress(user_id, episode_id)` and `watchlist(user_id, drama_id)`. This fixes the app's `upsert(..., { onConflict: "user_id,episode_id" })` path, which previously had no matching unique constraint. Duplicate-key preflight checks passed before the migration (both tables contained zero rows).
 
 SQL files under `supabase/archive/` are reference snapshots from the source handoff, not runnable CLI migrations. Do not copy them into `supabase/migrations/` or apply them again; doing so could replay already-applied schema changes.
 
