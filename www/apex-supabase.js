@@ -137,7 +137,7 @@
     renderEpisodeGrid("#eg");
     renderEpisodeGrid("#sg");
     const episode = currentEpisodes.find((row) => row.episode_number === epn);
-    if (episode) await loadPlayback(episode);
+    if (episode) await loadPlayback(episode, Math.max(0, Number(startSeconds) || 0));
   }
 
   function renderEpisodeGrid(selector) {
@@ -155,7 +155,7 @@
     });
   }
 
-  async function loadPlayback(episode) {
+  async function loadPlayback(episode, startSeconds = 0) {
     const video = document.getElementById("episode-video");
     const message = document.getElementById("video-message");
     if (!video || !message) return;
@@ -207,6 +207,7 @@
       let lastProgressSave = 0;
       let resumePosition = 0;
       try {
+        if (startSeconds > 0) throw new Error("Timestamp navigation takes priority over resume position.");
         const { data: savedProgress, error: progressError } = await sb.from("watch_progress")
           .select("position_seconds,duration_seconds")
           .eq("user_id", currentUser.id)
@@ -219,9 +220,10 @@
         console.warn("Could not restore episode position", progressError);
       }
       const restorePosition = () => {
-        if (resumePosition > 0 && Number.isFinite(video.duration) && video.duration > resumePosition + 30) {
-          video.currentTime = resumePosition;
-          toastSafe("Resumed from your last position.");
+        const target = startSeconds > 0 ? startSeconds : resumePosition;
+        if (target > 0 && Number.isFinite(video.duration) && video.duration > target + 1) {
+          video.currentTime = target;
+          if (startSeconds <= 0) toastSafe("Resumed from your last position.");
         }
         resumePosition = 0;
       };
@@ -511,7 +513,7 @@
     catch (error) { toastSafe("Could not load episodes. Check your connection."); console.error(error); }
   };
 
-  window.pick = async function pick(number) {
+  window.pick = async function pick(number, startSeconds = 0) {
     const episode = currentEpisodes.find((item) => item.episode_number === number);
     if (!episode) return;
     if (!currentUser) {
@@ -734,30 +736,11 @@
     document.getElementById("sh").classList.toggle("on", !!open);
   };
 
-  // Shorts are a separate media format. Never present a full drama episode as a short clip.
   window.renderShorts = function renderShorts() {
-    const drama = D[cur];
-    const stage = document.getElementById("sbg");
-    if (stage && drama) stage.style.background = bg(drama);
-    const tabs = document.querySelector(".ftabs");
-    const rail = document.querySelector("#feed .rail");
-    const cap = document.getElementById("cap");
-    const label = document.getElementById("sep");
-    const cta = document.getElementById("feed").querySelector(".mb");
-    if (tabs) tabs.hidden = true;
-    if (rail) rail.hidden = true;
-    if (cap) {
-      cap.textContent = "Short drama clips will appear here when published. Full-length episodes are kept in Full Videos.";
-      cap.style.bottom = "165px";
-    }
-    if (label) label.textContent = drama ? drama.t : "Drama library";
-    if (cta) {
-      cta.innerHTML = '<span>Browse Full Dramas</span><span style="color:var(--g2)">Open Library ›</span>';
-      cta.onclick = () => window.go("home");
-    }
+    if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
   };
-  window.nextShort = function nextShort() {
-    toastSafe("No short clips are published yet. Browse the full dramas instead.");
+  window.nextShort = function nextShort(direction = 1) {
+    if (typeof window.advanceShortClip === "function") window.advanceShortClip(direction);
   };
 
   window.playp = function playp() {
