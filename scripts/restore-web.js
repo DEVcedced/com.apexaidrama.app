@@ -26,10 +26,10 @@ const readyFeedQuery = `    const { data, error } = await sb.rpc("get_full_video
       p_offset: 0
     });
     if (error) throw error;`;
-if (!source.includes(oldEpisodeQuery)) {
+if (source.includes(oldEpisodeQuery)) source = source.replace(oldEpisodeQuery, readyFeedQuery);
+else if (!source.includes(readyFeedQuery)) {
   throw new Error("Expected full-video catalog query was not found in the packed frontend.");
 }
-source = source.replace(oldEpisodeQuery, readyFeedQuery);
 
 const oldEmptyState = `    target.innerHTML = filtered.map((episode) => \`
       <article class="full-episode">`;
@@ -39,10 +39,12 @@ const readyEmptyState = `    if (fullVideoEpisodes.length === 0) {
     }
     target.innerHTML = filtered.map((episode) => \`
       <article class="full-episode">`;
-if (!source.includes(oldEmptyState)) {
-  throw new Error("Expected full-video empty state was not found in the packed frontend.");
+if (!source.includes("if (fullVideoEpisodes.length === 0)")) {
+  if (!source.includes(oldEmptyState)) {
+    throw new Error("Expected full-video empty state was not found in the packed frontend.");
+  }
+  source = source.replace(oldEmptyState, readyEmptyState);
 }
-source = source.replace(oldEmptyState, readyEmptyState);
 
 fs.writeFileSync(output, source);
 console.log("Restored www/apex-supabase.js from the checked-in compressed source.");
