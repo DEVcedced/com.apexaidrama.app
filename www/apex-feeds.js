@@ -194,7 +194,7 @@
   async function loadFeeds() {
     try {
       const [fullResult, clipResult] = await Promise.all([
-        supabase.rpc("get_full_video_feed", { p_limit: 100, p_offset: 0 }),
+        supabase.from("full_video_feed").select("*").order("created_at", { ascending: false }).limit(100),
         supabase.from("short_clips")
           .select("id,episode_id,title,description,thumbnail_url,start_seconds,end_seconds,created_at")
           .eq("is_published", true).order("created_at", { ascending: false }).limit(100)
