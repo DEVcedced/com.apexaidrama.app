@@ -480,11 +480,16 @@
       if (error) throw error;
       const result = Array.isArray(data) ? data[0] : data;
       setWallet(result.wallet_balance);
+      streak = Number(result.streak_day) || 1;
+      claimed = true;
+      renderDays();
       button.textContent = "Claimed today ✓";
       button.disabled = true;
       toastSafe(`Daily check-in: +${result.reward_amount} coins · Day ${result.streak_day}`);
     } catch (error) {
       if (String(error?.message || "").includes("CHECKIN_ALREADY_CLAIMED")) {
+        claimed = true;
+        renderDays();
         button.textContent = "Come back tomorrow ✓";
         button.disabled = true;
         toastSafe("Today's reward has already been claimed.");
