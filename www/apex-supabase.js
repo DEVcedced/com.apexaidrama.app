@@ -292,7 +292,9 @@
 
   let pendingConfirmationEmail = "";
 
+  const NATIVE_AUTH_REDIRECT = "com.apexaidrama.app://auth/callback";
   function getEmailRedirectUrl() {
+    if (window.Capacitor?.isNativePlatform?.()) return NATIVE_AUTH_REDIRECT;
     const configured = typeof config.authRedirectUrl === "string" ? config.authRedirectUrl.trim() : "";
     if (configured) {
       try {
@@ -300,8 +302,48 @@
         return url.protocol === "https:" ? url.href : null;
       } catch { return null; }
     }
-    return window.Capacitor?.isNativePlatform?.() ? null : window.location.origin;
+    return window.location.origin;
   }
+
+  let authCallbackInFlight = false;
+  async function handleNativeAuthCallback(rawUrl) {
+    if (typeof rawUrl !== "string" || authCallbackInFlight) return;
+    let callback;
+    try { callback = new URL(rawUrl); } catch { return; }
+    if (callback.protocol !== "com.apexaidrama.app:" || callback.hostname !== "auth" || callback.pathname !== "/callback") return;
+    authCallbackInFlight = true;
+    const errorNode = document.getElementById("aerr");
+    try {
+      const authError = callback.searchParams.get("error_description") || callback.searchParams.get("error");
+      if (authError) throw new Error(authError);
+      const code = callback.searchParams.get("code");
+      if (!code) throw new Error("The confirmation link did not contain an authorization code.");
+      const { data, error } = await sb.auth.exchangeCodeForSession(code);
+      if (error) throw error;
+      if (!data?.session?.user) throw new Error("The confirmation link was accepted, but no signed-in session was returned.");
+      await activateUser(data.session.user);
+      toastSafe("Email confirmed. Your account is ready.");
+    } catch (error) {
+      console.error("Native email confirmation callback failed", error);
+      document.getElementById("auth").classList.remove("off");
+      errorNode.textContent = "Email confirmation could not finish. Request a new confirmation email and try again.";
+    } finally {
+      authCallbackInFlight = false;
+    }
+  }
+
+  async function registerNativeAuthCallbacks() {
+    const appPlugin = window.apexNativeApp;
+    if (!window.Capacitor?.isNativePlatform?.() || !appPlugin) return;
+    try {
+      await appPlugin.addListener("appUrlOpen", ({ url }) => handleNativeAuthCallback(url));
+      const launch = await appPlugin.getLaunchUrl();
+      if (launch?.url) await handleNativeAuthCallback(launch.url);
+    } catch (error) {
+      console.error("Could not register native auth callback handler", error);
+    }
+  }
+  registerNativeAuthCallbacks();
 
   window.resendConfirmation = async function resendConfirmation() {
     const email = pendingConfirmationEmail || document.getElementById("ae").value.trim().toLowerCase();
