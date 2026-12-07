@@ -42,6 +42,7 @@
   let currentEpisodes = [];
   let playbackRequestId = 0;
   let episodeLoadRequestId = 0;
+  let authActivationId = 0;
   let unlockedEpisodeIds = new Set();
   let watchHistory = [];
   let pendingRewardRefresh = false;
@@ -313,27 +314,53 @@
   }
 
   async function activateUser(user) {
+    const activationId = ++authActivationId;
+    const isCurrentActivation = () => activationId === authActivationId && currentUser?.id === user.id;
     currentUser = user;
     me = user.id;
+    episodeLoadRequestId += 1;
+    playbackRequestId += 1;
+    currentEpisodes = [];
+    unlockedEpisodeIds = new Set();
+    watchHistory = [];
+    window.stop();
+    setWallet(0);
     restoreProfiles(user);
     document.getElementById("who").textContent = user.email || "Account";
     document.getElementById("auth").classList.add("off");
     document.getElementById("aresend").hidden = true;
     pendingConfirmationEmail = "";
     document.getElementById("ap").value = "";
-    await refreshWallet().catch((error) => { console.warn("Wallet unavailable", error); setWallet(0); });
-    try { await loadCatalog(); }
-    catch (error) {
+    try {
+      await refreshWallet();
+    } catch (error) {
+      if (!isCurrentActivation()) return false;
+      console.warn("Wallet unavailable", error);
+      setWallet(0);
+    }
+    if (!isCurrentActivation()) return false;
+    try {
+      await loadCatalog();
+    } catch (error) {
+      if (!isCurrentActivation()) return false;
       console.error("Catalog unavailable after sign-in", error);
       D.splice(0, D.length);
       window.renderHome();
       toastSafe("Your account is signed in, but the catalog could not load.");
     }
-    await syncWatchlist().catch((error) => console.warn("Watchlist unavailable", error));
-    await loadWatchHistory().catch((error) => console.warn("Watch history unavailable", error));
+    if (!isCurrentActivation()) return false;
+    await syncWatchlist().catch((error) => {
+      if (isCurrentActivation()) console.warn("Watchlist unavailable", error);
+    });
+    if (!isCurrentActivation()) return false;
+    await loadWatchHistory().catch((error) => {
+      if (isCurrentActivation()) console.warn("Watch history unavailable", error);
+    });
+    if (!isCurrentActivation()) return false;
     if (typeof window.renderProfile === "function") window.renderProfile();
     if (typeof window.renderShortClipFeed === "function") window.renderShortClipFeed();
     toastSafe(`Signed in as ${user.email || "your account"}`);
+    return true;
   }
 
   let pendingConfirmationEmail = "";
@@ -473,6 +500,12 @@
   }
 
   window.guest = function guest() {
+    authActivationId += 1;
+    episodeLoadRequestId += 1;
+    playbackRequestId += 1;
+    currentEpisodes = [];
+    unlockedEpisodeIds = new Set();
+    watchHistory = [];
     currentUser = null;
     me = null;
     P.splice(0, P.length, ["Guest", "👤", "#1a1a22"]);
@@ -487,8 +520,12 @@
   };
 
   window.logout = async function logout() {
-    try { await sb.auth.signOut(); }
-    catch (error) { console.warn("Sign out error", error); }
+    authActivationId += 1;
+    episodeLoadRequestId += 1;
+    playbackRequestId += 1;
+    currentEpisodes = [];
+    unlockedEpisodeIds = new Set();
+    watchHistory = [];
     currentUser = null;
     me = null;
     setWallet(0);
@@ -812,6 +849,12 @@
 
   sb.auth.onAuthStateChange((event, session) => {
     if (event === "SIGNED_OUT") {
+      authActivationId += 1;
+      episodeLoadRequestId += 1;
+      playbackRequestId += 1;
+      currentEpisodes = [];
+      unlockedEpisodeIds = new Set();
+      watchHistory = [];
       currentUser = null;
       me = null;
       setWallet(0);
