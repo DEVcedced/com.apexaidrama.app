@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>APEX AI DRAMA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bk:#070709;--ch:#111116;--g:#D4AF37;--g2:#F3D179;--tx:#f4f1e8;--mu:#8d8a82;--gl:rgba(255,255,255,.06);--bd:rgba(212,175,55,.22);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#000;color:var(--tx);font-family:Inter,system-ui,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:430px;height:100vh;height:100dvh;background:var(--bk);position:relative;overflow:hidden}
+.hd{font-family:Cinzel,Playfair Display,serif}
+.gold{background:linear-gradient(135deg,var(--g2),var(--g));-webkit-background-clip:text;background-clip:text;color:transparent}
+.scr{position:absolute;inset:0 0 72px;overflow-y:auto;display:none;padding-bottom:20px}
+.scr.on{display:block}
+.top{position:sticky;top:0;z-index:5;padding:12px 14px 8px;background:rgba(7,7,9,.88);backdrop-filter:blur(14px)}
+.row{display:flex;align-items:center;gap:8px}
+.brand{font-size:15px;font-weight:800;letter-spacing:1.5px;flex:1}
+.pill{border:1px solid var(--bd);background:var(--gl);border-radius:20px;padding:5px 10px;font-size:11.5px;font-weight:600;color:var(--g2);white-space:nowrap}
+.search{margin-top:10px;background:var(--ch);border:1px solid var(--bd);border-radius:12px;padding:9px 12px;color:var(--tx);width:100%;font:13px Inter}
+h3{font-size:14px;margin:18px 14px 10px;letter-spacing:.5px}
+.car{display:flex;gap:12px;overflow-x:auto;padding:0 14px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.card{flex:0 0 108px;cursor:pointer}
+.poster{aspect-ratio:9/13;border-radius:12px;position:relative;overflow:hidden;border:1px solid var(--bd);display:flex;align-items:flex-end;padding:8px;font:700 11px Cinzel,serif;line-height:1.2}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.85))}
+.poster span{position:relative;z-index:1}
+.rank{position:absolute;top:0;left:0;z-index:2;background:linear-gradient(135deg,var(--g2),var(--g));color:#1a1405;font:800 13px Cinzel;padding:3px 9px;border-radius:0 0 10px 0}
+.meta{font-size:10.5px;color:var(--mu);margin-top:5px}
+.hero{margin:12px 14px 0;height:300px;border-radius:18px;position:relative;overflow:hidden;border:1px solid var(--bd);display:flex;flex-direction:column;justify-content:flex-end;padding:16px}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(7,7,9,.95))}
+.hero>*{position:relative}
+.btn{border:0;border-radius:24px;padding:10px 20px;font:600 13px Inter;cursor:pointer}
+.bg{background:linear-gradient(135deg,var(--g2),var(--g));color:#1a1405}
+.bo{background:var(--gl);color:var(--tx);border:1px solid var(--bd)}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:14px 14px 0;scrollbar-width:none}
+.cat{flex:0 0 auto;padding:7px 14px;border-radius:20px;font-size:12px;background:var(--ch);border:1px solid var(--bd);color:var(--mu);cursor:pointer}
+.cat.on{background:linear-gradient(135deg,var(--g2),var(--g));color:#1a1405;font-weight:600}
+nav{position:absolute;bottom:0;left:0;right:0;height:72px;padding-bottom:env(safe-area-inset-bottom,0px);background:rgba(17,17,22,.94);backdrop-filter:blur(16px);border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:space-around;z-index:20}
+nav button{background:none;border:0;color:var(--mu);font:500 10px Inter;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;width:62px}
+nav button i{font-style:normal;font-size:19px}
+nav button.on{color:var(--g2)}
+nav .mid{width:62px;height:62px;border-radius:50%;margin-top:-30px;background:linear-gradient(135deg,var(--g2),var(--g));color:#1a1405;font-size:24px;box-shadow:0 0 24px rgba(212,175,55,.55);justify-content:center;border:4px solid var(--bk)}
+nav .mid.on{color:#1a1405}
+.feed{position:absolute;inset:0;background:#000}
+.stage{position:absolute;inset:0;overflow:hidden}
+.stage .bgimg{position:absolute;inset:-10%;animation:kb 12s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.18) translate(-3%,-2%)}}
+.stage::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.45),transparent 25%,transparent 50%,rgba(0,0,0,.9))}
+.ftabs{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:0;right:0;display:flex;justify-content:center;gap:22px;z-index:6;font-weight:600;font-size:15px}
+.ftabs span{color:rgba(255,255,255,.55);cursor:pointer;padding-bottom:4px}
+.ftabs .on{color:#fff;border-bottom:2px solid var(--g)}
+.rail{position:absolute;right:12px;bottom:130px;z-index:6;display:flex;flex-direction:column;gap:18px;align-items:center}
+.rail div{text-align:center;font-size:10.5px;cursor:pointer}
+.rail b{display:flex;width:46px;height:46px;border-radius:50%;background:var(--gl);backdrop-filter:blur(10px);border:1px solid var(--bd);align-items:center;justify-content:center;font-size:20px;margin-bottom:3px;font-weight:400}
+.rail .liked b{color:#ff4d6d;border-color:#ff4d6d}
+.cap{position:absolute;left:16px;right:80px;bottom:150px;z-index:6;font:600 17px/1.35 Playfair Display,Georgia,serif;text-shadow:0 2px 10px #000}
+.cap em{color:var(--g2);font-style:normal}
+.mb{position:absolute;left:14px;right:14px;bottom:84px;z-index:6;background:var(--gl);backdrop-filter:blur(14px);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;font-size:12.5px;cursor:pointer}
+.sheet{position:absolute;left:0;right:0;bottom:72px;max-height:55%;background:var(--ch);border-top:1px solid var(--bd);border-radius:20px 20px 0 0;z-index:15;padding:16px;transform:translateY(120%);transition:.3s;overflow-y:auto}
+.sheet.on{transform:none}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ep{aspect-ratio:1;border-radius:10px;background:var(--bk);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;position:relative;cursor:pointer}
+.ep.cur{background:linear-gradient(135deg,var(--g2),var(--g));color:#1a1405}
+.ep.lock{color:var(--mu)}
+.ep.lock::after{content:"🔒";position:absolute;font-size:8px;top:3px;right:4px}
+.player{margin:12px 14px 0;border-radius:16px;overflow:hidden;position:relative;border:1px solid var(--bd);transition:.3s}
+.player.r169{aspect-ratio:16/9}.player.r916{aspect-ratio:9/14;max-height:60vh;margin-left:auto;margin-right:auto;width:62%}
+.pbg{position:absolute;inset:-8%}
+.pbg.play{animation:kb 10s ease-in-out infinite alternate}
+.ctl{position:absolute;left:0;right:0;bottom:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;align-items:center;gap:10px;z-index:2}
+.bar{flex:1;height:4px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--g)}
+.cb{background:var(--gl);border:1px solid var(--bd);color:var(--tx);border-radius:50%;width:36px;height:36px;font-size:14px;cursor:pointer}
+.sp{border-radius:16px;width:auto;padding:0 10px;font:600 11px Inter;color:var(--g2)}
+.wal{margin:14px;padding:20px;border-radius:20px;background:linear-gradient(135deg,#2a2208,#0d0b05 60%);border:1px solid var(--g);box-shadow:0 0 30px rgba(212,175,55,.18)}
+.big{font:800 34px Cinzel}
+.mis{margin:0 14px 10px;padding:12px;border-radius:14px;background:var(--ch);border:1px solid var(--bd);display:flex;align-items:center;gap:12px;font-size:13px}
+.mis .t{flex:1}.mis small{display:block;color:var(--mu);font-size:11px;margin-top:2px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 14px}
+.day{aspect-ratio:.72;border-radius:10px;background:var(--ch);border:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:4px;color:var(--mu)}
+.day b{font-size:12px;color:var(--g2)}
+.day.done{background:linear-gradient(135deg,var(--g2),var(--g));color:#1a1405}.day.done b{color:#1a1405}
+.day.today{box-shadow:0 0 14px rgba(212,175,55,.6);border-color:var(--g)}
+.av{display:flex;gap:16px;justify-content:center;padding:6px 14px}
+.av div{text-align:center;font-size:11px;color:var(--mu);cursor:pointer}
+.av b{display:flex;width:62px;height:62px;border-radius:14px;align-items:center;justify-content:center;font-size:26px;margin-bottom:5px;border:2px solid transparent}
+.av .on b{border-color:var(--g)}.av .on{color:var(--g2)}
+.prog{height:4px;background:rgba(255,255,255,.2);border-radius:4px;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--g2))}
+.set{margin:0 14px;border-top:1px solid var(--bd)}
+.set div{padding:14px 2px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;font-size:13.5px}
+.set span{color:var(--mu)}
+.toast{position:absolute;top:calc(70px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%) translateY(-30px);background:var(--g);color:#1a1405;font:600 12px Inter;padding:8px 16px;border-radius:20px;opacity:0;transition:.3s;z-index:130;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+#wp{position:absolute;inset:0;z-index:90;background:var(--bk);padding:calc(40px + env(safe-area-inset-top,0px)) 20px 30px;overflow-y:auto;display:flex;flex-direction:column;justify-content:center}
+#wp.off{display:none}
+#psh{z-index:120;bottom:0}
+.schip{position:absolute;top:calc(56px + env(safe-area-inset-top,0px));left:14px;z-index:6;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);border:1px solid var(--bd);color:var(--g2);border-radius:16px;padding:5px 12px;font:600 12px Inter}
+.dbh{display:flex;align-items:center;gap:14px;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 8px}
+.dba{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;border:2px solid var(--g);cursor:pointer}
+.dbv{margin:12px 14px;padding:16px;border-radius:16px;background:linear-gradient(135deg,var(--g2),var(--g));color:#1a1405;display:flex;align-items:center;gap:10px}
+.dbw{margin:0 14px;padding:14px 16px;border-radius:16px;background:var(--ch);border:1px solid var(--bd);display:flex;align-items:center;gap:8px}
+.dbw div{flex:1}.dbw b{display:block;font:700 20px Cinzel,serif;color:var(--g2)}.dbw small{color:var(--mu);font-size:11px}
+.dbt{display:flex;gap:22px;padding:18px 16px 10px;font-weight:600;font-size:15px}
+.dbt span{color:var(--mu);cursor:pointer;padding-bottom:5px}.dbt .on{color:var(--tx);border-bottom:2px solid var(--g)}
+.dbg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;padding:0 14px}
+.dbm{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--bd);font-size:14px;cursor:pointer}
+.dbm div{flex:1}.dbm small{color:var(--mu);font-size:12px}.dbm i{font-style:normal;color:var(--mu)}
+#wpg{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 16px;max-width:320px;margin:0 auto;width:100%}
+.wpc{text-align:center;cursor:pointer;position:relative;color:var(--mu);font-size:14px}
+.wpc b{display:flex;width:100%;aspect-ratio:1;border-radius:8px;align-items:center;justify-content:center;font-size:56px;margin-bottom:8px;border:3px solid transparent;font-weight:400}
+.wpc:active b{border-color:#fff}
+.wpc.man b{opacity:.5}
+.wpc .x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#000;border:1px solid #ff6b81;color:#ff6b81;font-size:13px;display:flex;align-items:center;justify-content:center;z-index:2}
+#auth{position:absolute;inset:0;z-index:100;background:radial-gradient(circle at 50% 0,#2a2208,var(--bk) 55%);display:flex;flex-direction:column;justify-content:center;padding:28px;overflow-y:auto}
+#auth.off{display:none}
+#app.fs .sheet{bottom:0;max-height:70%}
+.wtop{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:3}
+.ctl2{position:absolute;left:0;right:0;bottom:0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;align-items:center;gap:10px;z-index:3}
+.epb{position:absolute;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:3;border:1px solid var(--bd);background:rgba(17,17,22,.75);backdrop-filter:blur(10px);color:var(--g2);border-radius:16px;padding:6px 12px;font:600 11px Inter;cursor:pointer}
+.cpl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(0,0,0,.45);border:1px solid var(--g);display:flex;align-items:center;justify-content:center;font-size:30px;color:var(--g2);transition:.2s;pointer-events:none;z-index:2}
+.vig{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.55),transparent 22%,transparent 60%,rgba(0,0,0,.7))}
+#auth .search{margin-top:12px;padding:13px 14px;font-size:14px}
+.err{color:#ff6b81;font-size:12px;min-height:16px;margin-top:10px;text-align:center}
+.lnk{color:var(--g2);cursor:pointer;font-weight:600}
+.out{margin:18px 14px 0;width:calc(100% - 28px);border:1px solid #ff6b81;background:transparent;color:#ff6b81}
+#episode-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:3} .video-message{position:absolute;z-index:4;left:12%;right:12%;top:50%;transform:translateY(-50%);text-align:center;color:#eee;font-size:14px;line-height:1.5;text-shadow:0 2px 8px #000} #episode-video[hidden],.video-message[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+<div class="toast" id="toast"></div>
+<div id="auth">
+ <div class="hd gold" style="font-size:26px;font-weight:800;text-align:center;letter-spacing:2px">◆ APEX AI DRAMA</div>
+ <div id="atl" class="hd" style="text-align:center;margin:26px 0 4px;font-size:18px"></div>
+ <div style="text-align:center;font-size:12px;color:var(--mu)" id="asub"></div>
+ <input class="search" id="an" placeholder="Display name" autocomplete="name">
+ <input class="search" id="ae" type="email" placeholder="Email" autocomplete="email">
+ <input class="search" id="ap" type="password" placeholder="Password (min 10 characters)" autocomplete="current-password" minlength="10">
+ <div class="err" id="aerr"></div>
+ <button class="btn bo" id="aresend" type="button" onclick="resendConfirmation()" hidden style="width:100%;margin-top:8px;padding:11px">Resend confirmation email</button>
+ <button class="btn bg" style="width:100%;margin-top:8px;padding:13px" id="asb" onclick="submitAuth()"></button>
+ <div style="text-align:center;font-size:13px;color:var(--mu);margin-top:18px"><span id="aalt"></span> <span class="lnk" id="asw" onclick="authMode(mode=='in'?'up':'in')"></span></div>
+ <div style="text-align:center;margin-top:16px"><span class="lnk" style="font-size:12px;color:var(--mu)" onclick="guest()">Continue as guest</span></div>
+</div>
+
+<!-- HOME -->
+<section class="scr on" id="home">
+ <div class="top">
+  <div class="row"><div class="brand hd gold">◆ APEX AI DRAMA</div><div class="pill">🪙 <span class="coins">0</span></div></div>
+  <input class="search" id="q" placeholder="🔍  Search AI dramas…">
+ </div>
+ <h3 class="hd">Most Watched &amp; Trending</h3>
+ <div class="car" id="rank"></div>
+ <div class="hero" id="hero"><div class="hd" style="font-size:22px;font-weight:800;line-height:1.15" id="ht"></div><div class="meta" id="hm" style="margin:6px 0 12px;font-size:12px"></div><div class="row"><button class="btn bg" onclick="watch(0)">▶ Play Now</button><button class="btn bo" id="ml" onclick="cur=0;toggleList()">+ My List</button></div></div>
+ <div class="pills" id="cats"></div>
+ <h3 class="hd">Top Trending Today</h3><div class="car" id="trend"></div>
+ <h3 class="hd">Most Viewed AI Originals</h3><div class="car" id="orig"></div>
+</section>
+
+<!-- SHORTS -->
+<section class="scr" id="shorts" style="inset:0;overflow:hidden;padding:0">
+ <div class="feed" id="feed">
+  <div class="stage"><div class="bgimg" id="sbg"></div></div>
+  <div class="ftabs"><span id="tf">Following</span><span class="on" id="tfy">For You</span></div>
+  <div class="cap" id="cap"></div>
+  <div class="schip" id="sch"></div>
+  <div class="rail">
+   <div id="lk"><b>♥</b><span id="lc">248K</span></div>
+   <div id="bk"><b>🔖</b>Save</div>
+   <div onclick="toast('Link copied')"><b>↗</b>Share</div>
+   <div onclick="sheet(1)"><b>☰</b>Episodes</div>
+  </div>
+  <div class="mb" onclick="sheet(1)"><span id="sep"></span><span style="color:var(--g2)">Full Drama ›</span></div>
+ </div>
+</section>
+
+<!-- WATCH -->
+<section class="scr" id="watch" style="inset:0;overflow:hidden;padding:0">
+ <div class="player" id="pl" style="position:absolute;inset:0;margin:0;border:0;border-radius:0;width:100%;max-height:none;aspect-ratio:auto"><div class="pbg" id="pbg"></div><video id="episode-video" playsinline controls preload="metadata" hidden></video><div id="video-message" class="video-message">Select an episode to load video.</div><div class="vig"></div><div class="cpl" id="cp" hidden>▶</div></div>
+ <div class="wtop"><button class="cb" onclick="go('home')">‹</button><div class="brand hd gold" id="wt" style="font-size:14px"></div></div>
+ <button class="epb" onclick="sheet(1)">☰ Eps</button>
+ <div class="ctl2"><button class="cb" id="pp" onclick="playp()">▶</button><div class="bar"><i id="pb"></i></div><span style="font-size:11px" id="wep"></span><button class="cb sp" id="spd" onclick="speed()">1.0x</button></div>
+ <div id="eg" hidden></div>
+</section>
+
+<!-- REWARDS -->
+<section class="scr" id="rewards">
+ <div class="top"><div class="brand hd gold">APEX REWARDS</div></div>
+ <div class="wal"><div style="font-size:11px;color:var(--mu);letter-spacing:2px">APEX GOLD WALLET</div>
+  <div class="big gold"><span class="coins">0</span> 🪙</div>
+  <div class="row" style="margin:6px 0 14px;font-size:12px;color:var(--g2)">10 coins per verified ad · Maximum 5 rewarded ads per day</div>
+  <div class="meta" style="padding:0 14px 10px">First 3 episodes of every drama are free. Other episodes cost 40 coins, or one verified rewarded ad.</div>
+  </div>
+ <h3 class="hd">7-Day Check-In</h3><div class="days" id="days"></div>
+ <div style="margin:12px 14px"><button class="btn bg" style="width:100%" id="cin" onclick="checkin()">Claim Today's Reward</button></div>
+ <h3 class="hd">Watch-to-Earn &amp; Daily Missions</h3><div id="mis"></div>
+</section>
+
+<!-- PROFILE -->
+<section class="scr" id="profile"><div id="dbx"></div><div style="display:none">
+ <div class="top"><div class="brand hd gold">WHO'S WATCHING?</div></div>
+ <div class="av" id="av"></div>
+ <div class="row" style="justify-content:center;gap:10px;margin-top:6px"><button class="btn bo" style="padding:8px 14px;font-size:12px" onclick="openPicker(0)">⇄ Switch Profile</button><button class="btn bo" style="padding:8px 14px;font-size:12px" onclick="openPicker(1)">✎ Manage Profiles</button></div>
+
+ <h3 class="hd">Continue Watching</h3><div class="car" id="cw"></div>
+ <h3 class="hd">My List</h3><div class="car" id="mylist"></div>
+ <h3 class="hd">Account</h3>
+ <div class="set"><div>Notifications<span>›</span></div><div>Download Quality<span>HD ›</span></div><div>Language &amp; Subtitles<span>English ›</span></div><div>Help &amp; Support<span>›</span></div><div>Signed in as<span id="who"></span></div></div>
+ <button class="btn out" onclick="logout()">Log Out</button></div>
+</section>
+
+<div class="sheet" id="sh"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b class="hd" id="sht"></b><span style="cursor:pointer;color:var(--mu)" onclick="sheet(0)">✕</span></div><div class="grid" id="sg"></div><h3 class="hd" style="margin:18px 0 10px">Drama Library</h3><div class="car" id="lib" style="padding:0"></div></div>
+
+<div id="wp" class="off"><div class="hd gold" style="font-size:20px;font-weight:800;letter-spacing:2px;text-align:center">◆ APEX AI DRAMA</div><div class="hd" id="wpt" style="font-size:26px;text-align:center;margin:40px 0 8px"></div><div id="wph" style="text-align:center;font-size:12px;color:var(--mu);margin-bottom:24px;min-height:16px"></div><div id="wpg"></div><button class="btn bo" id="wpm" onclick="manage=!manage;renderPicker()" style="margin:34px auto 0;display:block;border-radius:4px;letter-spacing:2px"></button></div>
+<div class="sheet" id="psh"><div class="row" style="justify-content:space-between;margin-bottom:12px"><b class="hd">Choose a profile</b><span style="cursor:pointer;color:var(--mu)" onclick="$('#psh').classList.remove('on')">✕</span></div><div class="grid" id="pc" style="grid-template-columns:repeat(3,1fr)"></div></div>
+<nav id="nav">
+ <button class="on" data-t="home"><i>⌂</i>Home</button>
+ <button data-t="shorts"><i>▮</i>Shorts</button>
+ <button class="mid" data-t="watch"><i>▶</i></button>
+ <button data-t="rewards"><i>🪙</i>Rewards</button>
+ <button data-t="profile"><i>◉</i>Profile</button>
+</nav>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#39;"}[c]));
+const D=[
+ {t:"The CEO's Secret Heir",c:"CEO Romance",v:"12.4M",e:60,g:["#5a1a2e","#1a0a14"],cap:"“You signed the contract, Ms. Lane. <em>Now you belong to me.</em>”"},
+ {t:"Revenge in Gold",c:"Revenge",v:"9.8M",e:48,g:["#6b4e0a","#140f03"],cap:"“Five years ago you destroyed me. <em>Tonight, I return.</em>”"},
+ {t:"Moon of the Alpha",c:"Werewolf",v:"8.1M",e:55,g:["#0f2a4a","#05080f"],cap:"“Mate.” His eyes <em>glowed amber</em> in the dark."},
+ {t:"Back to 1999",c:"Time Travel",v:"7.3M",e:40,g:["#2b3a1c","#0a0f06"],cap:"The watch spun backward. <em>She had one chance.</em>"},
+ {t:"Billionaire's Last Bet",c:"Billionaire",v:"6.9M",e:52,g:["#3a1a5a","#0b0614"],cap:"“Name your price.” <em>“Your empire.”</em>"},
+ {t:"Midnight Contract",c:"CEO Romance",v:"5.2M",e:36,g:["#4a1010","#0e0404"],cap:"“Marry me for 90 days.” <em>She said yes.</em>"},
+ {t:"The Crown Returns",c:"Revenge",v:"4.7M",e:44,g:["#4a3a0a","#0d0a02"],cap:"The heiress they erased <em>walks back in.</em>"},
+ {t:"Silver Fang Bride",c:"Werewolf",v:"4.1M",e:32,g:["#1a3a3a","#050d0d"],cap:"“The pack will bow.” <em>She did not.</em>"}
+];
+const bg=d=>d.poster?`linear-gradient(160deg,rgba(0,0,0,.12),rgba(0,0,0,.65)),url(\"${d.poster}\") center/cover`:`linear-gradient(160deg,${d.g[0]},${d.g[1]})`;
+let coins=0,cat="All",mylist=new Set(),cur=0,epn=1,likes={},saved={},play=false,ratio=0,spi=0,prog=0,tmr;
+const speeds=["1.0x","1.25x","1.5x","2.0x"];
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1600)}
+function coin(n){toast("Coin changes are processed by the secure account service.")}
+const card=(i,rank,sub)=>{const d=D[i];return `<div class="card" onclick="watch(${i})"><div class="poster" style="background:${bg(d)}">${rank?`<div class="rank">#${rank}</div>`:""}<span>${esc(d.t)}</span></div><div class="meta">${esc(sub||"▶ "+d.v)}</div></div>`};
+function renderHome(){
+ $("#rank").innerHTML=[0,1,2,3,4].map(i=>card(i,i+1)).join("");
+ const h=D[0];$("#hero").style.background=bg(h)+",#000";$("#ht").textContent=h.t;$("#hm").textContent=`${h.c} · ${h.e} Eps · ▶ ${h.v}`;
+ $("#cats").innerHTML=["All","CEO Romance","Revenge","Werewolf","Time Travel","Billionaire"].map(c=>`<div class="cat ${c==cat?"on":""}" onclick="cat='${c}';renderHome()">${c}</div>`).join("");
+ const q=$("#q").value.toLowerCase();
+ const f=D.map((d,i)=>i).filter(i=>(cat=="All"||D[i].c==cat)&&D[i].t.toLowerCase().includes(q));
+ $("#trend").innerHTML=f.map(i=>card(i)).join("")||'<div class="meta" style="padding:0 14px">No dramas found.</div>';
+ $("#orig").innerHTML=[...f].reverse().map(i=>card(i,0,"AI Original · "+D[i].e+" Eps")).join("");
+ $("#ml").textContent=mylist.has(0)?"✓ In My List":"+ My List";
+}
+$("#q").oninput=renderHome;
+function toggleList(){mylist.has(0)?mylist.delete(0):mylist.add(0);toast(mylist.has(0)?"Added to My List":"Removed");renderHome();renderProfile()}
+function go(t){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==t));sheet(0);$("#psh").classList.remove("on");$("nav").style.display=t=="watch"?"none":"";$("#app").classList.toggle("fs",t=="watch");if(t!="watch")stop()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+function watch(i){cur=i;epn=1;renderWatch();go("watch")}
+// SHORTS
+function renderShorts(){const d=D[cur];$("#sbg").style.background=bg(d);$("#cap").textContent=d.cap;$("#sep").textContent=`EP. ${epn} / ${d.e}  •  ${d.t}`;$("#lk").classList.toggle("liked",!!likes[cur]);$("#bk").style.opacity=saved[cur]?1:.8;$("#bk b").style.color=saved[cur]?"var(--g2)":""}
+$("#lk").onclick=()=>{likes[cur]=!likes[cur];renderShorts()};
+$("#bk").onclick=()=>{saved[cur]=!saved[cur];toast(saved[cur]?"Saved":"Removed");renderShorts()};
+$("#tf").onclick=()=>{$("#tf").className="on";$("#tfy").className="";toast("Following: 3 new episodes")};
+$("#tfy").onclick=()=>{$("#tfy").className="on";$("#tf").className=""};
+let ty;$("#feed").addEventListener("touchstart",e=>ty=e.touches[0].clientY);
+$("#feed").addEventListener("touchend",e=>{const dy=e.changedTouches[0].clientY-ty;if(Math.abs(dy)>60)nextShort(dy<0?1:-1)});
+$("#feed").addEventListener("wheel",e=>{if(Math.abs(e.deltaY)>30)nextShort(e.deltaY>0?1:-1)},{passive:true});
+let lock=0;function nextShort(n){if(lock)return;lock=1;setTimeout(()=>lock=0,500);cur=(cur+n+D.length)%D.length;epn=1;renderShorts()}
+function sheet(on){const d=D[cur];$("#sht").textContent=d.t+" · Episodes";if(on){buildGrid("#sg")}$("#sh").classList.toggle("on",!!on)}
+function buildGrid(sel){const d=D[cur];let h="";for(let n=1;n<=Math.min(d.e,30);n++){h+=`<div class="ep ${n==epn?"cur":""} ${n>10&&!unl[cur+"-"+n]?"lock":""}" onclick="pick(${n})">${n}</div>`}$(sel).innerHTML=h}
+const unl={};
+function pick(n){epn=n;prog=0;renderShorts();renderWatch();sheet(0)}
+// WATCH
+function renderWatch(){const d=D[cur];$("#wt").textContent=d.t;$("#pbg").style.background=bg(d);$("#wep").textContent=`EP ${epn}/${d.e}`;buildGrid("#eg");
+ $("#lib").innerHTML=D.map((x,i)=>`<div class="card" onclick="watch(${i})"><div class="poster" style="background:${bg(x)};${i==cur?"border-color:var(--g2);box-shadow:0 0 14px rgba(212,175,55,.5)":""}"><span>${esc(x.t)}</span></div></div>`).join("");renderShorts()}
+function playp(){play?stop():start()}
+function start(){play=true;$("#pp").textContent="❚❚";$("#cp").style.opacity=0;$("#pbg").classList.add("play");tmr=setInterval(()=>{prog+=.6*parseFloat(speeds[spi]);if(prog>=100){prog=0;if(epn<10)epn++;else stop();renderWatch()}$("#pb").style.width=prog+"%"},100)}
+function stop(){play=false;clearInterval(tmr);$("#pp").textContent="▶";$("#cp").style.opacity=1;$("#pbg").classList.remove("play")}
+function speed(){spi=(spi+1)%speeds.length;$("#spd").textContent=speeds[spi];if(play){clearInterval(tmr);play=false;start()}}
+function aspect(){ratio=1-ratio;$("#pl").className="player "+(ratio?"r916":"r169");$("#ar").textContent=ratio?"9:16":"16:9"}
+// REWARDS
+let streak=0,claimed=false;
+function renderDays(){const r=[10,15,20,30,40,50,100];$("#days").innerHTML=r.map((v,i)=>`<div class="day ${i<streak?"done":""} ${i==streak?"today":""}">D${i+1}<b>${i<streak?"✓":"+"+v}</b></div>`).join("");$("#cin").textContent=claimed?"Come back tomorrow ✓":"Claim Today's Reward";$("#cin").style.opacity=claimed?.5:1}
+function checkin(){toast("Sign in to claim your server-verified daily reward.")}
+const M=[{n:"Watch a rewarded ad",s:"Earn 10 coins after Google verification · Up to 5 ads daily",r:10,d:0}];
+function renderMis(){$("#mis").innerHTML=M.map((m,i)=>`<div class="mis"><span style="font-size:22px">🎬</span><div class="t">${m.n}<small>${m.s}</small></div><button class="btn ${m.d?"bo":"bg"}" style="padding:7px 12px;font-size:12px" ${m.pending?"disabled":""} onclick="claimM(${i})">${m.pending?"Verifying…":m.d?"✓ Done":"+"+m.r+" 🪙"}</button></div>`).join("")}
+function claimM(i){toast("Reward verification is unavailable. Please try again after reconnecting.")}
+// PROFILE
+const E=["😎","👑","🧸","🦊","🌙","🔥"],C=["#3a2a0a","#4a1030","#0f2a4a","#1a3a3a","#3a1a5a","#4a1010"],mk=(n,i=0)=>[n,E[i%6],C[i%6]];
+let P=[mk("Alex")],pr=0;
+const PC=[["Kids","🧸","#0f2a4a"],["Partner","👑","#4a1030"],["Friend","🦊","#1a3a3a"],["Teen","🔥","#4a1010"],["Guest","🌙","#3a1a5a"],["Parent","😎","#3a2a0a"]];
+function addProfile(){if(P.length>=5){toast("Maximum 5 profiles");return}$("#pc").innerHTML=PC.map((p,i)=>`<div class="ep" style="aspect-ratio:auto;padding:12px 4px;flex-direction:column;gap:4px;background:${p[2]}" onclick="pickProfile(${i})"><span style="font-size:24px">${p[1]}</span><span style="font-size:11px">${p[0]}</span></div>`).join("");$("#psh").classList.add("on")}
+function pickProfile(i){P.push(PC[i].slice());pr=P.length-1;$("#psh").classList.remove("on");toast("Profile added");renderProfile();renderPicker()}
+function renderProfile(){renderDbx();$("#av").innerHTML=P.map((p,i)=>`<div class="${i==pr?"on":""}" onclick="pr=${i};renderProfile()"><b style="background:${p[2]}">${p[1]}</b>${esc(p[0])}</div>`).join("")+(P.length<5?`<div onclick="addProfile()"><b style="background:#1a1a22;border:1px dashed var(--g);color:var(--g2)">+</b>Add</div>`:"");
+ // Continue Watching is populated from the authenticated user's Supabase watch_progress rows.
+ $("#mylist").innerHTML=[...mylist].map(i=>card(i,0,"EP 1 / "+D[i].e)).join("")||'<div class="meta" style="padding:0 14px">Nothing saved yet.</div>'}
+// Authentication is provided exclusively by Supabase Auth in apex-supabase.js.
+let mode="in",me=null;
+function authMode(m){mode=m;const up=m=="up";$("#an").style.display=up?"":"none";$("#atl").textContent=up?"Create Account":"Welcome Back";$("#asub").textContent=up?"Create an account to sync your library and wallet":"Sign in to continue watching";$("#asb").textContent=up?"Create Account":"Sign In";$("#aalt").textContent=up?"Already have an account?":"New to APEX?";$("#asw").textContent=up?"Sign In":"Create Account";$("#aerr").textContent="";$("#ap").autocomplete=up?"new-password":"current-password"}
+let dbT="h";
+function cycleAv(){const n=(E.indexOf(P[pr][1])+1)%6;P[pr][1]=E[n];P[pr][2]=C[n];save();renderProfile();toast("Avatar changed")}
+function renderDbx(){const p=P[pr]||P[0],g=!me;const it=dbT=="h"?(window.apex?.watchHistory||[]).map(({row,index})=>[index,row.duration_seconds?Math.min(100,Math.round(row.position_seconds/row.duration_seconds*100)):0]):[...mylist].map(i=>[i,0]);
+ const mi=(ic,t,r,f)=>`<div class="dbm" onclick="${f}"><span>${ic}</span><div>${t}</div><small>${r}</small><i>›</i></div>`;
+ $("#dbx").innerHTML=`<div class="dbh"><div class="dba" style="background:${p[2]}" onclick="cycleAv()">${p[1]}</div><div style="flex:1"><div style="font:600 18px Inter">${esc(p[0])}</div><div style="font-size:12px;color:var(--mu);margin-top:4px">${g?'<span class="lnk" onclick="logout()">Log in / Sign up</span>':'Authenticated account'}</div></div><div style="font-size:22px;cursor:pointer" onclick="toast('Settings')">⚙</div></div>
+<div class="dbv" onclick="go('shorts')" style="cursor:pointer"><div style="flex:1"><div class="hd" style="font-weight:800;font-size:16px">◆ DISCOVER DRAMA SHORTS</div><div style="font-size:12px;margin-top:3px">Browse short-form drama clips</div></div><span style="font-size:22px">›</span></div>
+<div class="dbw"><div><b>${coins.toLocaleString()}</b><small>Coins</small></div><div><b>10</b><small>Coins / ad</small></div></div>
+<div class="dbt"><span class="${dbT=="h"?"on":""}" onclick="dbT='h';renderDbx()">History</span><span class="${dbT=="l"?"on":""}" onclick="dbT='l';renderDbx()">My List</span></div>
+<div class="dbg">${it.map(([i,pg])=>`<div onclick="watch(${i})"><div class="poster" style="background:${bg(D[i])}"><span>${esc(D[i].t)}</span></div>${pg?`<div class="prog"><i style="width:${pg}%"></i></div>`:`<div class="meta">${D[i].e} Eps</div>`}</div>`).join("")||(dbT=="h"?'<div class="meta" style="grid-column:1/4">Your watch history will appear here.</div>':'<div class="meta" style="grid-column:1/4">Nothing saved yet.</div>')}</div>
+<div style="margin-top:14px">${mi("🪙","Daily Check-in","Earn coins","go('rewards')")}${mi("⬇","Downloads","Not available yet","toast('Downloads are not enabled yet.')")}${mi("🌐","Language","English","toast('English')")}${mi("💬","Help &amp; Feedback","","toast('Thanks!')")}${mi("ℹ","About Us","v2.0","toast('APEX AI DRAMA v2.0')")}</div>
+${g?"":`<button class="btn out" onclick="logout()">Log Out</button>`}<div style="height:20px"></div>`}
+let manage=false;
+function save(){}
+function openPicker(m){manage=!!m;renderPicker();$("#wp").classList.remove("off")}
+function renderPicker(){$("#wpt").textContent=manage?"Manage Profiles":"Who's watching?";$("#wph").textContent=manage?"Tap a profile to change its avatar":"";$("#wpm").textContent=manage?"DONE":"MANAGE PROFILES";
+ $("#wpg").innerHTML=P.map((p,i)=>`<div class="wpc ${manage?"man":""}" onclick="pickWho(${i})"><b style="background:${p[2]}">${p[1]}</b>${manage&&P.length>1?`<div class="x" onclick="event.stopPropagation();delProfile(${i})">✕</div>`:""}${esc(p[0])}</div>`).join("")+(P.length<5?`<div class="wpc" onclick="addProfile()"><b style="background:#1a1a22;color:var(--g2);font-size:44px">+</b>Add Profile</div>`:"")}
+function pickWho(i){if(manage){const n=(E.indexOf(P[i][1])+1)%6;P[i][1]=E[n];P[i][2]=C[n];save();renderPicker();return}pr=i;$("#wp").classList.add("off");renderProfile();toast("Watching as "+P[i][0])}
+function delProfile(i){P.splice(i,1);pr=0;save();renderPicker()}
+authMode("in");
+renderHome();renderShorts();renderWatch();renderDays();renderMis();renderProfile();
+
+</script>
+<script src="apex-config.js"></script>
+<script src="app-vendors.js"></script>
+<script src="apex-supabase.js"></script>
+<script src="admob.js"></script>
+</body>
+</html>

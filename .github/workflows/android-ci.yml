@@ -1,0 +1,101 @@
+name: Android CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Validate public app and AdMob configuration
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const cap = require('./capacitor.config.json');
+          const ads = require('./www/admob-config.json');
+          assert.equal(cap.appId, 'com.apexaidrama.app');
+          assert.equal(ads.appId, 'ca-app-pub-3937670183169515~4645141688');
+          assert.equal(ads.rewarded, 'ca-app-pub-3937670183169515/9090498209');
+          assert.equal(ads.interstitial, 'ca-app-pub-3937670183169515/1302286334');
+          assert.equal(ads.rewardAmount, 10);
+          assert.equal(ads.rewardItem.toLowerCase(), 'coins');
+          assert.equal(ads.dailyRewardedAdLimit, 5);
+          assert.equal(ads.ssvEndpoint, 'https://akdeiicqriohuvpithbl.supabase.co/functions/v1/admob-ssv');
+          NODE
+          if grep -R -n -E 'SUPABASE_SERVICE_ROLE_KEY|sb_secret_' www; then
+            echo "Server-side secret material found in public web assets."
+            exit 1
+          fi
+
+      - name: Install JavaScript dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate and bundle web application
+        run: npm run build
+
+      - name: Generate Capacitor Android project
+        run: npx cap add android
+
+      - name: Register Android email confirmation deep link
+        run: node scripts/configure-auth-deeplink.js
+
+      - name: Configure AdMob application ID
+        run: npm run admob
+
+      - name: Sync Capacitor plugins and web assets
+        run: npx cap sync android
+
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Verify APK identity and signature
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.apexaidrama.app'"
+          "$AAPT" dump xmltree "$APK" AndroidManifest.xml | grep -F 'com.google.android.gms.ads.APPLICATION_ID'
+          "$AAPT" dump resources "$APK" | grep -F 'admob_app_id'
+          "$APKSIGNER" verify --verbose "$APK"
+          sha256sum "$APK"
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: apex-ai-drama-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
