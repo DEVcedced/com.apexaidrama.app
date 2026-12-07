@@ -29,6 +29,7 @@ The production database migration history includes the core schema, reward econo
 - `20261207064300_publish_ready_full_video_feed_rpc`
 - `20261207065100_replace_full_video_feed_rpc_with_safe_view`
 - `20261207065300_secure_full_video_feed_with_invoker_view`
+- `20261207065400_restrict_short_feed_to_ready_source_media`
 
 The first watch-library audit migration briefly added duplicate indexes because equivalent unique indexes already existed. The next migration removed only the redundant indexes; original unique indexes remain. The watch-progress migration adds a composite foreign key so a watch-progress row cannot pair a drama ID with an episode belonging to a different drama. Preflight found zero mismatched rows. The Shorts migrations add source-episode-linked clip metadata, timestamp-range validation, admin-only content mutations, and a consolidated public/authenticated read policy. A follow-up trigger prevents an episode duration edit from invalidating existing clip ranges.
 
