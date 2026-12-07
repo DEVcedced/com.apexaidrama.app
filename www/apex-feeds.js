@@ -185,7 +185,8 @@
     const dramaIndex = D.findIndex((d) => d.id === episode.drama_id);
     if (dramaIndex < 0) return window.toast?.("Drama catalog is still loading.");
     stopClip();
-    await window.watch(dramaIndex);
+    const loaded = await window.watch(dramaIndex);
+    if (loaded === false) return;
     await window.pick(episode.episode_number, Math.max(0, Number(startSeconds) || 0));
   }
 
