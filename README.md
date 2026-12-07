@@ -40,9 +40,9 @@ The browser app contains only the Supabase URL and publishable key. No service-r
 
 ## Required production configuration
 
-The supplied AdMob IDs are Google's test IDs. Do not publish with them. Before production:
+The committed AdMob IDs are the APEX publisher and ad-unit IDs supplied for this app. Verify that each unit is enabled in the linked AdMob account and that UMP consent messaging is configured for applicable regions before production:
 
-1. Create the APEX app and banner, interstitial, and rewarded ad units in AdMob. Configure the rewarded unit's reward item as `coins` with amount `10` (the server validates this callback for both coin grants and episode-unlock ads), and configure the Google UMP privacy messages for the regions where they are required.
+1. Confirm the existing APEX app, banner, interstitial, and rewarded ad units in AdMob. Configure the rewarded unit's reward item as `Coins` with amount `10` (the server normalizes the reward item to lowercase and validates the amount for both coin grants and episode-unlock ads), and configure the Google UMP privacy messages for the regions where they are required.
 2. Update `www/admob-config.json` with your real IDs and set `testing` to `false`.
 3. Set the Supabase Edge Function secret `ADMOB_REWARDED_AD_UNIT_ID` to the exact rewarded ad-unit ID. Use Supabase Dashboard → Edge Functions → Secrets, or the Supabase CLI from a trusted workstation. Do not put this value in `apex-config.js`.
 4. In the AdMob rewarded ad unit's Server-side verification settings, set the callback URL to:
