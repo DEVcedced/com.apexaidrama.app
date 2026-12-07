@@ -137,7 +137,7 @@
     renderEpisodeGrid("#eg");
     renderEpisodeGrid("#sg");
     const episode = currentEpisodes.find((row) => row.episode_number === epn);
-    if (episode) await loadPlayback(episode, Math.max(0, Number(startSeconds) || 0));
+    if (episode) await loadPlayback(episode);
   }
 
   function renderEpisodeGrid(selector) {
@@ -207,7 +207,6 @@
       let lastProgressSave = 0;
       let resumePosition = 0;
       try {
-        if (startSeconds > 0) throw new Error("Timestamp navigation takes priority over resume position.");
         const { data: savedProgress, error: progressError } = await sb.from("watch_progress")
           .select("position_seconds,duration_seconds")
           .eq("user_id", currentUser.id)
@@ -569,7 +568,7 @@
     renderEpisodeGrid("#eg");
     renderEpisodeGrid("#sg");
     document.getElementById("wep").textContent = `EP ${number}/${D[cur].e}`;
-    await loadPlayback(episode);
+    await loadPlayback(episode, Math.max(0, Number(startSeconds) || 0));
     window.sheet(0);
   };
 
