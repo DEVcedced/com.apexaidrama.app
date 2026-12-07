@@ -385,6 +385,10 @@
       toastSafe("Your account is signed in, but the catalog could not load.");
     }
     if (!isCurrentActivation()) return false;
+    if (typeof window.refreshVideoFeeds === "function") {
+      await window.refreshVideoFeeds();
+      if (!isCurrentActivation()) return false;
+    }
     await syncWatchlist().catch((error) => {
       if (isCurrentActivation()) console.warn("Watchlist unavailable", error);
     });
