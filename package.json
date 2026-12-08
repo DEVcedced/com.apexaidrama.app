@@ -14,7 +14,8 @@
     "check": "node --check src/app-entry.js && node --check www/apex-supabase.js && node --check www/apex-feeds.js && node --check scripts/configure-auth-deeplink.js && node --check www/admob.js && node --check scripts/add-admob.js && node scripts/check-inline.js",
     "build": "npm run build:vendors && npm run check",
     "build:vendors": "esbuild src/app-entry.js --bundle --format=iife --outfile=www/app-vendors.js",
-    "android:auth-links": "node scripts/configure-auth-deeplink.js"
+    "android:auth-links": "node scripts/configure-auth-deeplink.js",
+    "branding": "node scripts/configure-branding.js"
   },
   "dependencies": {
     "@capacitor-community/admob": "9.0.0",
