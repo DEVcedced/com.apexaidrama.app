@@ -225,38 +225,44 @@
   async function loadFeeds() {
     const request = ++feedLoadRequest;
     try {
-      const [fullResult, clipResult] = await Promise.all([
-        publicFeed.from("full_video_feed").select("*").order("created_at", { ascending: false }).limit(100),
-        publicFeed.from("short_clips")
-          .select("id,episode_id,title,description,thumbnail_url,start_seconds,end_seconds,created_at")
-          .eq("is_published", true).order("created_at", { ascending: false }).limit(100)
-      ]);
+      if (!publicFeed) throw new Error("Supabase public feed client is unavailable.");
+
+      // The episode catalog is the source of truth. A video-feed view may contain
+      // only episodes with uploaded media, which would hide the catalog entirely.
+      const { data: episodeRows, error: episodeError } = await publicFeed.from("episodes")
+        .select("id,drama_id,episode_number,title,coin_cost,is_free,duration_seconds,drama:dramas!inner(id,title,genre,poster_url,backdrop_url)")
+        .eq("is_published", true)
+        .eq("drama.is_published", true)
+        .order("episode_number", { ascending: true });
+      if (episodeError) throw episodeError;
       if (request !== feedLoadRequest) return false;
-      if (fullResult.error) throw fullResult.error;
-      if (clipResult.error) throw clipResult.error;
-      fullEpisodes = fullResult.data || [];
-      const clipRows = clipResult.data || [];
-      if (clipRows.length) {
-        const ids = [...new Set(clipRows.map((c) => c.episode_id))];
-        const { data: episodes, error } = await publicFeed.from("episodes")
-          .select("id,drama_id,episode_number,title,coin_cost,is_free,duration_seconds,drama:dramas!inner(id,title,genre,poster_url,backdrop_url)")
-          .in("id", ids).eq("is_published", true);
-        if (error) throw error;
-        if (request !== feedLoadRequest) return false;
-        const byId = new Map((episodes || []).map((e) => [e.id, e]));
-        clips = clipRows.map((clip) => {
-          const episode = byId.get(clip.episode_id);
-          return episode ? { ...clip, episode, drama: episode.drama } : null;
-        }).filter(Boolean);
-      } else clips = [];
+
+      const byId = new Map((episodeRows || []).map((episode) => [episode.id, episode]));
+      fullEpisodes = (episodeRows || []).map((episode) => ({
+        ...episode,
+        drama_title: episode.drama?.title || "APEX Drama",
+        drama_genre: episode.drama?.genre || "",
+        poster_url: episode.drama?.poster_url || null
+      }));
+
+      const { data: clipRows, error: clipError } = await publicFeed.from("short_clips")
+        .select("id,episode_id,title,description,thumbnail_url,start_seconds,end_seconds,created_at")
+        .eq("is_published", true).order("created_at", { ascending: false }).limit(100);
+      if (clipError) throw clipError;
       if (request !== feedLoadRequest) return false;
+
+      clips = (clipRows || []).map((clip) => {
+        const episode = byId.get(clip.episode_id);
+        return episode ? { ...clip, episode, drama: episode.drama } : null;
+      }).filter(Boolean);
+
       renderFullVideos();
       renderShorts();
       return true;
     } catch (error) {
       if (request !== feedLoadRequest) return false;
       console.error("Video feeds unavailable", error);
-      if (fullList) fullList.innerHTML = '<div class="meta">Could not load the full video feed. Check your connection.</div>';
+      if (fullList) fullList.innerHTML = '<div class="meta">Could not load the episode catalog. Check your connection and try again.</div>';
       if (shortMessage) {
         shortMessage.hidden = false;
         shortMessage.textContent = "Could not load Shorts. Check your connection.";
