@@ -52,6 +52,7 @@ jobs:
           npm run admob
           npm run android:auth-links
           npx cap sync android
+          npm run branding
 
       - name: Build debug APK
         run: |
