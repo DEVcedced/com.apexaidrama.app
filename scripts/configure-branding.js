@@ -65,8 +65,7 @@ const colorValues = {
 };
 
 for (const [name, value] of Object.entries(colorValues)) {
-  const escapedName = name.replace(/[.*+?^${}()|[\]\]/g, '\$&');
-  const pattern = new RegExp('<color\s+name="' + escapedName + '"[^>]*>[^<]*</color>');
+  const pattern = new RegExp('<color\\s+name="' + name + '"[^>]*>[^<]*</color>');
   const entry = '<color name="' + name + '">' + value + '</color>';
   if (pattern.test(colors)) {
     colors = colors.replace(pattern, entry);
@@ -92,8 +91,7 @@ styles = styles.replace(/(<style\b[^>]*\bname="AppTheme[^"]*"[^>]*>)([\s\S]*?)(<
   (whole, open, body, close) => {
     updatedThemeCount += 1;
     for (const [name, value] of Object.entries(themeItems)) {
-      const escapedName = name.replace(/[.*+?^${}()|[\]\]/g, '\$&');
-      const itemPattern = new RegExp('<item\s+name="' + escapedName + '"[^>]*>[^<]*</item>');
+      const itemPattern = new RegExp('<item\\s+name="' + name + '"[^>]*>[^<]*</item>');
       const item = '<item name="' + name + '">' + value + '</item>';
       body = itemPattern.test(body) ? body.replace(itemPattern, item) : body + item;
     }
